@@ -74,8 +74,8 @@ de la spec, que se describe abajo y no viola la constitución.
 - **Escenario 2.6 / FR-014 (deshacer dentro del campo)**: el texto editable de Bevy 0.20 no tiene
   deshacer propio. Se implementa como un deshacer de **un nivel**, que devuelve el campo al texto
   con el que empezó la edición (R-21). Cumple el espíritu del escenario: `Ctrl+Z` no toca el
-  historial mientras se escribe. Se recomienda ajustar la redacción del escenario 2.6 en la spec,
-  o aceptarlo así, antes de `/speckit-tasks`.
+  historial mientras se escribe. RD lo aceptó el 2026-10-17 y la spec (escenario 2.6, FR-014)
+  ya refleja esta redacción.
 
 ## Project Structure
 

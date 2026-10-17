@@ -78,8 +78,9 @@ inverso comprobando cada valor y rehacerlos todos.
 4. **Given** varios cambios deshechos, **When** se hace un cambio nuevo, **Then** los cambios
    deshechos ya no se pueden rehacer.
 5. **Given** un historial vacío, **When** se pulsa `Ctrl+Z`, **Then** no pasa nada y no hay error.
-6. **Given** un campo de texto en edición, **When** se pulsa `Ctrl+Z`, **Then** se deshace la
-   escritura dentro del campo y no un cambio del historial del editor.
+6. **Given** un campo de texto en edición, **When** se pulsa `Ctrl+Z`, **Then** el campo vuelve
+   al texto con el que empezó la edición (un nivel; Bevy 0.20 no tiene deshacer de texto, ver
+   research R-21) y el historial del editor no cambia.
 7. **Given** un cambio sobre un objeto que no está seleccionado, **When** se deshace, **Then** el
    cambio se revierte igualmente sobre ese objeto.
 
@@ -157,7 +158,8 @@ plegar y desplegar una.
 - **FR-013**: El historial MUST conservar al menos 100 cambios y descartar los más antiguos al
   superarlos.
 - **FR-014**: Mientras un campo de texto está en edición, los atajos de deshacer y rehacer MUST
-  actuar sobre el texto del campo y no sobre el historial del editor.
+  NOT actuar sobre el historial del editor; `Ctrl+Z` MUST devolver el campo al texto con el que
+  empezó la edición (deshacer de un nivel, aceptado por RD el 2026-10-17).
 - **FR-015**: Deshacer o rehacer un cambio sobre un objeto inexistente MUST omitirse sin error.
 - **FR-016**: El historial MUST NOT persistir al cerrar el editor (A-3).
 - **FR-017**: El historial MUST estar diseñado para que futuras herramientas (gizmos, crear y borrar

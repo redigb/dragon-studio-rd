@@ -30,5 +30,5 @@ El orden puede cambiar; cualquier cambio se registra aquí con su motivo.
 - 2026-10-14 — Spec de la 002 escrita (alcance C: historias 1–3). La edición genérica pasa a una
   feature aparte (002b). Próxima sesión: `/speckit-plan` de la 002.
 - 2026-10-17 — Plan de la 002 (`plan.md`, `research.md`, `data-model.md`, contrato del historial,
-  `quickstart.md`). Una desviación pendiente de aceptar: deshacer dentro de un campo es de un solo
-  nivel (Bevy 0.20 no tiene deshacer de texto). Siguiente paso: `/speckit-tasks` de la 002.
+  `quickstart.md`). RD aceptó que deshacer dentro de un campo sea de un solo nivel (Bevy 0.20 no
+  tiene deshacer de texto). Siguiente paso: `/speckit-tasks` de la 002.
