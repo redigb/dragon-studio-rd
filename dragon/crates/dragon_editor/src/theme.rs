@@ -44,6 +44,8 @@ pub const AXIS_Z: Color = Color::srgb(0.353, 0.529, 0.937);
 pub const TOP_BAR_HEIGHT: f32 = 32.0;
 pub const STATUS_BAR_HEIGHT: f32 = 24.0;
 pub const SIDE_PANEL_WIDTH: f32 = 260.0;
+/// El Inspector es más ancho: sus campos numéricos necesitan sitio (`-123.45°`).
+pub const INSPECTOR_WIDTH: f32 = 340.0;
 pub const PANEL_HEADER_HEIGHT: f32 = 28.0;
 pub const ROW_HEIGHT: f32 = 22.0;
 pub const INDENT: f32 = 14.0;

@@ -20,6 +20,8 @@ const MAX_ITEMS: usize = 8;
 const MAX_ROWS: usize = 64;
 /// Largo máximo del texto de un valor.
 const MAX_VALUE_CHARS: usize = 48;
+/// Así empieza el `Debug` de un valor reflejado cuyo tipo no registra `Debug`.
+const NO_DEBUG: &str = "Reflect(";
 
 /// Un componente tal como lo muestra el Inspector.
 #[derive(Debug, Clone, PartialEq)]
@@ -81,6 +83,53 @@ pub fn inspect_entity(world: &World, entity: Entity) -> Vec<ComponentView> {
 }
 
 fn describe_component(value: &dyn PartialReflect) -> Vec<FieldView> {
+    // Única excepción por tipo (research R-22): `Name` es la etiqueta de todo objeto y su
+    // `Debug` muestra el hash interno.
+    if let Some(name) = value.try_downcast_ref::<Name>() {
+        return vec![FieldView {
+            depth: 0,
+            label: "valor".to_owned(),
+            value: readable(name.as_str()),
+        }];
+    }
+    let mut rows = describe_component_fields(value);
+    // Un componente con `Debug` propio legible (por ejemplo `Name`) se muestra con él si sus
+    // campos no son legibles.
+    if rows.iter().any(|row| row.value.contains(NO_DEBUG)) {
+        let own = format!("{value:?}");
+        if !own.contains(NO_DEBUG) {
+            rows = vec![FieldView {
+                depth: 0,
+                label: "valor".to_owned(),
+                value: own,
+            }];
+        }
+    }
+    for row in &mut rows {
+        row.value = readable(&row.value);
+    }
+    rows
+}
+
+/// Texto final de un valor: los tipos sin `Debug` se muestran por su nombre corto y los textos
+/// largos se recortan.
+fn readable(text: &str) -> String {
+    let text = match text
+        .strip_prefix(NO_DEBUG)
+        .and_then(|inner| inner.strip_suffix(')'))
+    {
+        Some(type_path) => format!("<{}>", ShortName(type_path)),
+        None => text.to_owned(),
+    };
+    if text.chars().count() > MAX_VALUE_CHARS {
+        let short: String = text.chars().take(MAX_VALUE_CHARS - 1).collect();
+        format!("{short}…")
+    } else {
+        text
+    }
+}
+
+fn describe_component_fields(value: &dyn PartialReflect) -> Vec<FieldView> {
     let mut rows = Vec::new();
     match value.reflect_ref() {
         ReflectRef::Struct(value) => {
@@ -118,9 +167,27 @@ fn push(rows: &mut Vec<FieldView>, depth: u8, label: String, value: String) {
     });
 }
 
-/// Añade las filas de `value`. Las estructuras pequeñas de números (`Vec3`, `Quat`) van en una
-/// sola línea.
+/// Añade las filas de `value`. Si al expandirlo aparecen campos sin `Debug` y el `Debug` propio
+/// de `value` es legible, se usa ese en una sola fila (regla genérica, sin código por tipo).
 fn describe(value: &dyn PartialReflect, label: String, depth: u8, rows: &mut Vec<FieldView>) {
+    let start = rows.len();
+    describe_expanded(value, label.clone(), depth, rows);
+    if rows[start..].iter().any(|row| row.value.contains(NO_DEBUG)) {
+        let own = format!("{value:?}");
+        if !own.contains(NO_DEBUG) {
+            rows.truncate(start);
+            push(rows, depth, label, own);
+        }
+    }
+}
+
+/// Las estructuras pequeñas de números (`Vec3`, `Quat`) van en una sola línea.
+fn describe_expanded(
+    value: &dyn PartialReflect,
+    label: String,
+    depth: u8,
+    rows: &mut Vec<FieldView>,
+) {
     if let Some(inline) = inline_numbers(value) {
         push(rows, depth, label, inline);
         return;
@@ -237,16 +304,7 @@ fn inline_numbers(value: &dyn PartialReflect) -> Option<String> {
 }
 
 fn leaf_text(value: &dyn PartialReflect) -> String {
-    if let Some(text) = number_text(value) {
-        return text;
-    }
-    let text = format!("{value:?}");
-    if text.chars().count() > MAX_VALUE_CHARS {
-        let short: String = text.chars().take(MAX_VALUE_CHARS - 1).collect();
-        format!("{short}…")
-    } else {
-        text
-    }
+    number_text(value).unwrap_or_else(|| format!("{value:?}"))
 }
 
 /// Componentes del objeto seleccionado, leídos este cuadro.
@@ -630,6 +688,16 @@ mod tests {
         assert_eq!(views[0].fields[0].value, "(1.00, 2.00, 3.00)");
         let speed = views.iter().find(|v| v.display_name == "Speed").unwrap();
         assert_eq!(speed.fields[0].value, "0.80");
+    }
+
+    #[test]
+    fn name_uses_its_own_debug() {
+        let mut world = world();
+        let entity = world.spawn(Name::new("Cubo")).id();
+        let fields = &inspect_entity(&world, entity)[0].fields;
+        assert_eq!(fields.len(), 1);
+        assert!(fields[0].value.contains("Cubo"), "{fields:?}");
+        assert!(!fields[0].value.contains("Reflect("));
     }
 
     #[test]

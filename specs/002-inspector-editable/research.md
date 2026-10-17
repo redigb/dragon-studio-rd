@@ -187,6 +187,14 @@ Fase 0 del plan. Cada decisión se verificó contra el código de Bevy v0.20.0 d
   - `dragon_editor` activa `bevy/debug`, para que también los componentes no reflejados muestren
     su nombre. Solo el editor la activa; los crates de runtime futuros no la necesitan.
 
+  Legibilidad de los valores:
+  - Si al expandir un valor aparecen campos cuyo tipo no registra `Debug` (Bevy los imprime como
+    `Reflect(ruta)`), y el `Debug` propio del valor es legible, se muestra ese en una sola fila.
+  - Los que quedan sin `Debug` se muestran por su nombre corto, por ejemplo `<Arc<StrongHandle>>`.
+  - **Única excepción por tipo**: `Name` se muestra como su texto, porque su `Debug` expone el
+    hash interno y es la etiqueta de todos los objetos. Queda justificada aquí, como pide el
+    principio VII.
+
   Además, `Transform` añade sus componentes requeridos (`GlobalTransform`,
   `TransformTreeChanged`), que también aparecen como tarjetas.
 - **Alternatives considered**: código específico por componente (prohibido por el principio VII);

@@ -112,7 +112,7 @@ fn spawn_shell(mut commands: Commands, fonts: Res<EditorFonts>) {
             middle.spawn((
                 Name::new("Panel Jerarquía"),
                 HierarchyPanel,
-                side_panel(),
+                side_panel(theme::SIDE_PANEL_WIDTH),
                 BackgroundColor(theme::PANEL_BG),
             ));
             middle
@@ -142,7 +142,7 @@ fn spawn_shell(mut commands: Commands, fonts: Res<EditorFonts>) {
             middle.spawn((
                 Name::new("Panel Inspector"),
                 InspectorPanel,
-                side_panel(),
+                side_panel(theme::INSPECTOR_WIDTH),
                 BackgroundColor(theme::PANEL_BG),
             ));
         })
@@ -183,9 +183,9 @@ fn spawn_shell(mut commands: Commands, fonts: Res<EditorFonts>) {
 }
 
 /// Nodo base de los paneles laterales (ancho fijo, contenido en columna).
-fn side_panel() -> Node {
+fn side_panel(width: f32) -> Node {
     Node {
-        width: px(theme::SIDE_PANEL_WIDTH),
+        width: px(width),
         flex_shrink: 0.0,
         flex_direction: FlexDirection::Column,
         min_height: px(0),
