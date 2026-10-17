@@ -4,7 +4,7 @@
 
 **Created**: 2026-10-14
 
-**Status**: Draft (solo especificación; plan y tareas en la próxima sesión)
+**Status**: Implementada; pendiente la validación manual (ver `quickstart.md`)
 
 **Input**: User description: "Feature 002 del ROADMAP: convertir el Inspector de solo lectura en
 editable, con deshacer/rehacer. Alcance acordado (opción C): editar el Transform, deshacer/rehacer

@@ -78,7 +78,13 @@ Pruebas automáticas que debe incluir la feature (sin ventana, con `World`/`App`
 
 | Métrica | Meta | Resultado |
 |---------|------|-----------|
-| Recompilación incremental tras cambiar un texto de `inspector/mod.rs` | ≤ 3 s (máx. 10 s) | _pendiente_ |
+| Recompilación incremental tras cambiar un texto de `inspector/mod.rs` | ≤ 3 s (máx. 10 s) | **7,2–7,7 s** (biblioteca 6,1 s + binario 1,9 s), 2026-10-17. Dentro del máximo, fuera de la meta: regresión respecto de la 001 (3,67 s) |
 | Editor compilado → interfaz completa | ≤ 3 s | _pendiente_ |
 | FPS con Planeta seleccionado y todas las tarjetas desplegadas | ≥ 60 | _pendiente_ |
 | SC-001: mover el Cubo a una posición exacta escribiendo | < 10 s | _pendiente_ |
+
+**Nota sobre la recompilación**: la biblioteca pasó de 3,67 s (001) a 6,1 s. El crate casi
+duplicó su código, y `bsn!`, los observadores y la reflexión añaden instanciaciones genéricas.
+Propuesta para una feature posterior (principio III): separar el Inspector y el historial en
+crates propios (`dragon_inspector`, `dragon_history`), para que un cambio en un panel recompile
+solo ese crate.

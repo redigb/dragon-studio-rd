@@ -42,3 +42,10 @@ pub enum EditorStartup {
 
 - Añadir campos o plugins es un cambio compatible. Renombrar o quitar uno de los tipos anteriores
   es incompatible y requiere nota en el ROADMAP.
+
+## Cambios posteriores
+
+- **Feature 002** ([contrato](../../002-inspector-editable/contracts/editor-history-api.md)): nuevo
+  `HistoryPlugin` (`EditorHistory`, `EditorChange`, `HistoryCommand`), `InspectorPlugin` ampliado
+  (campos editables y tarjetas), y `InspectorField` sustituido por `TransformField` (cambio
+  incompatible).

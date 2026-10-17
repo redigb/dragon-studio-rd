@@ -179,6 +179,16 @@ Fase 0 del plan. Cada decisión se verificó contra el código de Bevy v0.20.0 d
   un `#[derive(Component, Reflect)] #[reflect(Component)]` basta para que aparezca (FR-023). `Spin`
   de la escena de demostración pasa a derivar `Reflect`, y es la prueba de la historia 3,
   escenario 5.
+- **Hallazgo al implementar (2026-10-17)**: `ComponentInfo::name()` devuelve
+  `"<Enable the debug feature to see the name>"` si Bevy se compila sin su feature `debug`. Por
+  eso:
+  - la ruta del tipo se toma del registro de reflexión (`TypeRegistration::type_info().type_path()`),
+    que no depende de esa feature;
+  - `dragon_editor` activa `bevy/debug`, para que también los componentes no reflejados muestren
+    su nombre. Solo el editor la activa; los crates de runtime futuros no la necesitan.
+
+  Además, `Transform` añade sus componentes requeridos (`GlobalTransform`,
+  `TransformTreeChanged`), que también aparecen como tarjetas.
 - **Alternatives considered**: código específico por componente (prohibido por el principio VII);
   serializar a RON y mostrar el texto (no deja preparada la edición por campo de la 002b).
 
