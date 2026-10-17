@@ -16,4 +16,6 @@ path = "src/main.rs"
 dev = ["bevy/dynamic_linking", "bevy/file_watcher"]
 
 [dependencies]
-bevy.workspace = true
+# `debug`: nombres de los componentes no reflejados en el Inspector (research R-22). Solo el
+# editor la activa; los crates de runtime no la necesitan.
+bevy = { workspace = true, features = ["debug"] }

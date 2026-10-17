@@ -3,8 +3,10 @@
 
 use bevy::prelude::*;
 
-/// Rotación continua alrededor del eje Y, en radianes por segundo.
-#[derive(Component, Debug, Clone, Copy)]
+/// Rotación continua alrededor del eje Y, en radianes por segundo. Es inspeccionable como
+/// cualquier componente del juego del usuario (FR-023).
+#[derive(Component, Reflect, Debug, Clone, Copy)]
+#[reflect(Component)]
 pub struct Spin(pub f32);
 
 pub struct DemoScenePlugin;

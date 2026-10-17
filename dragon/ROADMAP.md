@@ -8,7 +8,7 @@ Leyenda: ✅ terminada · 🔨 en curso · ⏳ pendiente
 | # | Feature | Qué entrega | Estado |
 |---|---------|-------------|--------|
 | 001 | [Editor base](../specs/001-editor-base/spec.md) | Ventana del editor (Jerarquía, Escena 3D, Inspector, barras), cámara orbital, selección, compilación rápida | ✅ implementada · falta probar a mano la cámara (historia 4) |
-| 002 | [Inspector editable + deshacer/rehacer](../specs/002-inspector-editable/spec.md) | Editar el `Transform`, historial de deshacer/rehacer, ver todos los componentes (solo lectura) | 🔨 spec, plan y tareas listos · falta implementar |
+| 002 | [Inspector editable + deshacer/rehacer](../specs/002-inspector-editable/spec.md) | Editar el `Transform`, historial de deshacer/rehacer, ver todos los componentes (solo lectura) | 🔨 implementada · faltan la validación manual (historias 1–3) y las métricas de pantalla |
 | 002b | Edición genérica de componentes | Editar cualquier componente vía `Reflect` (números, booleanos, textos, colores, vectores) y renombrar objetos | ⏳ |
 | 003 | Escenas y proyecto | Crear/abrir proyecto, guardar y cargar escenas, separar `dragon_runtime` del editor | ⏳ |
 | 004 | Herramientas en la Escena | Seleccionar con clic en el 3D, gizmos de mover/rotar/escalar, rejilla | ⏳ |
@@ -33,3 +33,8 @@ El orden puede cambiar; cualquier cambio se registra aquí con su motivo.
   `quickstart.md`). RD aceptó que deshacer dentro de un campo sea de un solo nivel (Bevy 0.20 no
   tiene deshacer de texto). Tareas generadas (35).
   Siguiente paso: validar la cámara de la 001 (T001) y `/speckit-implement` de la 002.
+- 2026-10-17 — Feature 002 implementada: compila, `fmt` y `clippy` limpios, 29 pruebas en verde,
+  y el editor arranca sin avisos. Recompilación incremental: 7,2–7,7 s, dentro del máximo pero
+  fuera de la meta de 3 s (regresión respecto de la 001; propuesta en el quickstart de la 002).
+  Pendiente de RD: validar a mano las historias 1–3 de la 002 y la cámara de la 001, y medir FPS
+  y arranque.

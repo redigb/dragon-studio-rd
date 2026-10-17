@@ -1,14 +1,15 @@
 //! Editor visual de Dragon Studio RD.
 //!
 //! Cada zona del editor es un [`Plugin`] independiente (principio VII de la constitución) y
-//! todos se agrupan en [`DragonEditorPlugins`]. Ver `specs/001-editor-base/` para la spec, el plan
-//! y el contrato de esta API.
+//! todos se agrupan en [`DragonEditorPlugins`]. Ver `specs/001-editor-base/` y
+//! `specs/002-inspector-editable/` para las specs, los planes y los contratos de esta API.
 
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
 
 pub mod demo_scene;
 pub mod hierarchy;
+pub mod history;
 pub mod inspector;
 pub mod selection;
 pub mod shell;
@@ -16,6 +17,7 @@ pub mod status_bar;
 pub mod theme;
 pub mod viewport;
 
+pub use history::{EditorChange, EditorHistory, HistoryCommand, HISTORY_LIMIT};
 pub use selection::Selection;
 pub use viewport::EditorCamera;
 
@@ -52,6 +54,7 @@ impl PluginGroup for DragonEditorPlugins {
             .add(EditorCorePlugin)
             .add(theme::ThemePlugin)
             .add(selection::SelectionPlugin)
+            .add(history::HistoryPlugin)
             .add(shell::ShellPlugin)
             .add(viewport::ViewportPlugin)
             .add(hierarchy::HierarchyPlugin)
