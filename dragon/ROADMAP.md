@@ -8,7 +8,7 @@ Leyenda: ✅ terminada · 🔨 en curso · ⏳ pendiente
 | # | Feature | Qué entrega | Estado |
 |---|---------|-------------|--------|
 | 001 | [Editor base](../specs/001-editor-base/spec.md) | Ventana del editor (Jerarquía, Escena 3D, Inspector, barras), cámara orbital, selección, compilación rápida | ✅ implementada · falta probar a mano la cámara (historia 4) |
-| 002 | [Inspector editable + deshacer/rehacer](../specs/002-inspector-editable/spec.md) | Editar el `Transform`, historial de deshacer/rehacer, ver todos los componentes (solo lectura) | 🔨 spec lista · falta plan y tareas |
+| 002 | [Inspector editable + deshacer/rehacer](../specs/002-inspector-editable/spec.md) | Editar el `Transform`, historial de deshacer/rehacer, ver todos los componentes (solo lectura) | 🔨 spec y plan listos · faltan tareas |
 | 002b | Edición genérica de componentes | Editar cualquier componente vía `Reflect` (números, booleanos, textos, colores, vectores) y renombrar objetos | ⏳ |
 | 003 | Escenas y proyecto | Crear/abrir proyecto, guardar y cargar escenas, separar `dragon_runtime` del editor | ⏳ |
 | 004 | Herramientas en la Escena | Seleccionar con clic en el 3D, gizmos de mover/rotar/escalar, rejilla | ⏳ |
@@ -29,3 +29,6 @@ El orden puede cambiar; cualquier cambio se registra aquí con su motivo.
   Siguiente paso: probar la cámara a mano y empezar la 002.
 - 2026-10-14 — Spec de la 002 escrita (alcance C: historias 1–3). La edición genérica pasa a una
   feature aparte (002b). Próxima sesión: `/speckit-plan` de la 002.
+- 2026-10-17 — Plan de la 002 (`plan.md`, `research.md`, `data-model.md`, contrato del historial,
+  `quickstart.md`). Una desviación pendiente de aceptar: deshacer dentro de un campo es de un solo
+  nivel (Bevy 0.20 no tiene deshacer de texto). Siguiente paso: `/speckit-tasks` de la 002.
