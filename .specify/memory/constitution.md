@@ -53,8 +53,10 @@ aspecto profesional (paneles, menús, inspectores, campos numéricos y de color)
 - Metas de referencia (se miden y registran en cada feature que las afecte):
   - Recompilación incremental tras cambiar una línea del editor: **≤ 3 s** (meta), **≤ 10 s**
     (máximo aceptable).
-  - Desde lanzar el editor ya compilado hasta ver la interfaz completa: **≤ 3 s**.
-  - Interfaz del editor fluida: **≥ 60 FPS** con la escena de demostración.
+  - Desde lanzar el editor ya compilado hasta ver la interfaz completa: **≤ 3 s** (meta), **≤ 6 s** (máximo
+    aceptable).
+  - Interfaz del editor fluida: **≥ 60 FPS** (meta), **≥ 30 FPS** (mínimo aceptable) con la
+    escena de demostración.
 - Las builds de distribución MUST NOT usar `dynamic_linking`.
 
 **Razón:** el mayor punto débil de Rust frente a Godot o Unity es la iteración. Si Dragon no
@@ -149,6 +151,8 @@ para compatibilidad con sus comandos.
 | D-12 | El editor convive con el juego como plugin en desarrollo; editor y juego en procesos separados (Bevy Remote Protocol) es una meta posterior | Empezar simple y robusto | Procesos separados desde el día uno: complejidad prematura |
 | D-13 | Desarrollo guiado por especificaciones con spec-kit | Estado y pasos visibles y validables; nada se pierde entre conversaciones | Desarrollo sin specs: decisiones dispersas |
 | D-14 | Nombre del proyecto: Dragon Studio RD; crates con prefijo `dragon_` | Identidad del proyecto definida por RD | — |
+| D-15 | Una historia cuenta como "verificada ejecutando el editor" si su conjunto de escenarios pasa en el arnés de pruebas (`cargo harness`, feature 003) | El arnés ejecuta el editor real con entrada simulada y deja informe y capturas; permite que la IA verifique sin pantalla | Solo validación manual: lenta y no repetible |
+| D-16 | Máximos aceptables del arranque (6 s) y de los FPS (30) | Hacen falta para distinguir aviso (⚠) de fallo (✘) en el arnés | Sin máximo: el rendimiento nunca haría fallar una validación |
 
 **Propuestas pendientes de ratificar** (no son reglas hasta que RD las apruebe):
 
@@ -164,7 +168,8 @@ para compatibilidad con sus comandos.
    - `cargo fmt --check` sin diferencias en `dragon/`.
    - `cargo clippy --workspace -- -D warnings` sin advertencias en `dragon/`.
    - `cargo build` del workspace `dragon/` exitoso.
-   - La historia de usuario se verificó ejecutando el editor, y las métricas del principio III que
+   - La historia de usuario se verificó ejecutando el editor (a mano o con su conjunto de
+     escenarios del arnés, D-15), y las métricas del principio III que
      la feature afecte quedaron medidas y anotadas en su `quickstart.md`.
    - `dragon/ROADMAP.md` actualizado.
 3. **Commits:** prefijo `[dragon]` para trabajo propio, `[bevy]` para cambios al motor y `[spec]`
@@ -184,4 +189,4 @@ para compatibilidad con sus comandos.
   y después del diseño. Toda violación se justifica en su sección *Complexity Tracking* o se
   rechaza.
 
-**Version**: 1.0.0 | **Ratified**: 2026-10-14 | **Last Amended**: 2026-10-14
+**Version**: 1.1.0 | **Ratified**: 2026-10-14 | **Last Amended**: 2026-12-08
