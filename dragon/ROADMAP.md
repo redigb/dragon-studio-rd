@@ -11,7 +11,7 @@ Leyenda: ✅ terminada · 🔨 en curso · ⏳ pendiente
 | 002 | [Inspector editable + deshacer/rehacer](../specs/002-inspector-editable/spec.md) | Editar el `Transform`, historial de deshacer/rehacer, ver todos los componentes (solo lectura) | ✅ implementada y validada · solo queda SC-001 (mide a una persona) |
 | 002b | Edición genérica de componentes | Editar cualquier componente vía `Reflect` (números, booleanos, textos, colores, vectores) y renombrar objetos | ⏳ |
 | 003 | [Arnés de pruebas automáticas](../specs/003-arnes-pruebas/spec.md) | `cargo harness`: abre el editor real, simula ratón y teclado, comprueba, mide y deja informe y capturas. Fase 2 (otra feature): control remoto con BRP + MCP (P-01) | ✅ fase 1 hecha · falta el paso 4 de la historia 1 (ratón real encima, con RD) |
-| 004 | Escenas y proyecto | Crear/abrir proyecto, guardar y cargar escenas, separar `dragon_runtime` del editor | ⏳ |
+| 004 | [Escenas y proyecto](../specs/004-escenas-proyecto/spec.md) | Crear/abrir proyecto, guardar y cargar escenas, separar `dragon_runtime` del editor, juego de ejemplo | 📝 spec escrita |
 | 005 | Herramientas en la Escena | Seleccionar con clic en el 3D, gizmos de mover/rotar/escalar, rejilla | ⏳ |
 | 006 | Play / Stop en el editor | Ejecutar el juego dentro del editor y restaurar la escena al detenerlo | ⏳ |
 | 007 | Exportar a Android | `dragon export android`: verificación de SDK/NDK, `cargo-ndk`, Gradle con `GameActivity`, APK/AAB | ⏳ |
