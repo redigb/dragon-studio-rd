@@ -21,17 +21,20 @@ argumentos, coordenadas). La validación de extremo a extremo la hace el propio 
 
 ## Phase 1: Setup
 
-- [ ] T001 Medir la recompilación del editor **antes** del arnés (línea base de SC-007): tres
+- [x] T001 Medir la recompilación del editor **antes** del arnés (línea base de SC-007): tres
   veces, cambiando el texto `"Ningún objeto seleccionado"` de
   `dragon/crates/dragon_editor/src/inspector/mod.rs` y ejecutando
   `cargo build -p dragon_editor --features dev`; anotar en la tabla de `specs/003-arnes-pruebas/quickstart.md`
   (referencia del 2026-12-08: 4,7 / 4,8 s)
-- [ ] T002 Crear el crate `dragon/crates/dragon_harness/` (binario) con `Cargo.toml`:
+
+  **Hecho**: medido el 2026-12-08 con este procedimiento antes de crear el crate: 4,71 / 4,79 s
+  (una primera vuelta de 8,5 s arrastraba la medición anterior y no cuenta).
+- [x] T002 Crear el crate `dragon/crates/dragon_harness/` (binario) con `Cargo.toml`:
   `bevy` (workspace), `dragon_editor` (path), `serde` (derive) y `serde_json` con las versiones ya
   presentes en `dragon/Cargo.lock`; feature `dev = ["dragon_editor/dev"]`; `src/main.rs` mínimo
-- [ ] T003 Añadir el alias `harness = "run -p dragon_harness --features dev --"` en
+- [x] T003 Añadir el alias `harness = "run -p dragon_harness --features dev --"` en
   `dragon/.cargo/config.toml`
-- [ ] T004 [P] Añadir `pub fn redo_len(&self) -> usize` a `EditorHistory` en
+- [x] T004 [P] Añadir `pub fn redo_len(&self) -> usize` a `EditorHistory` en
   `dragon/crates/dragon_editor/src/history.rs`, con una prueba en el módulo `tests` de ese archivo
   (R-33; único cambio al editor, FR-024)
 
@@ -39,29 +42,29 @@ argumentos, coordenadas). La validación de extremo a extremo la hace el propio 
 
 ## Phase 2: Foundational (bloquea todas las historias)
 
-- [ ] T005 [P] Tipos del informe en `dragon/crates/dragon_harness/src/report.rs` según
+- [x] T005 [P] Tipos del informe en `dragon/crates/dragon_harness/src/report.rs` según
   `data-model.md`: `StepResult` (`outcome`: `Passed | Failed | NotAutomated { reason } | NotRun`;
   "`expected`, `actual` obligatorios si `Failed`", números con 2 decimales), `ScenarioResult`
   (`process`: `Exited(code) | Panicked { message } | TimedOut | Killed`; "si no es `Exited(0)` o
   falta el JSON, el escenario cuenta como fallido"), `Metric` (veredicto `Ok | Warning | Fail`,
   `higher_is_better`), `RunReport` (`summary` solo de pasos etiquetados; "`exit_code` `0` solo si
   `failed == 0`, ningún proceso falló y ninguna métrica es `Fail`"). Serializables con serde
-- [ ] T006 [P] Pruebas unitarias en `dragon/crates/dragon_harness/src/report.rs`: veredicto de
+- [x] T006 [P] Pruebas unitarias en `dragon/crates/dragon_harness/src/report.rs`: veredicto de
   métricas (arranque 2,9 → Ok, 4 → Warning, 7 → Fail; FPS 75 → Ok, 45 → Warning, 20 → Fail;
   límites D-16), cálculo de `exit_code` (paso fallido, proceso con pánico, métrica `Fail`,
   todo bien), formato de líneas `✔`/`✘`/`–` de R-37 y del resumen del contrato §1
-- [ ] T007 Implementar en `report.rs` el render de `informe.txt` (formato exacto de R-37 y del
+- [x] T007 Implementar en `report.rs` el render de `informe.txt` (formato exacto de R-37 y del
   contrato §1) y la escritura de `informe.json`; hacer pasar T006
-- [ ] T008 [P] Registro de escenarios y conjuntos en `dragon/crates/dragon_harness/src/scenarios/mod.rs`:
+- [x] T008 [P] Registro de escenarios y conjuntos en `dragon/crates/dragon_harness/src/scenarios/mod.rs`:
   `Registry` con `.scenario(id, title, fn)` y `.suite(name, description, &[ids])`; `todo`
   implícito ("todos los escenarios registrados, sin repetir"); nombres de conjunto "Solo
   `[a-z0-9_]`"; ids únicos (pánico en el registro si se repiten). Un escenario vacío `000_arranque`
   que solo espera 10 frames, para el checkpoint
-- [ ] T009 Argumentos en `dragon/crates/dragon_harness/src/main.rs` (sin crates nuevos):
+- [x] T009 Argumentos en `dragon/crates/dragon_harness/src/main.rs` (sin crates nuevos):
   `--list`, `<conjunto|escenario>`, `--keep-open`, `--step-delay <ms>`, y el modo interno
   `--run-one <escenario> --out <carpeta>`. Desconocido → imprime la lista y sale con código 2 sin
   abrir ventana (contrato §1). Pruebas unitarias del parseo en el mismo archivo
-- [ ] T010 Coordinador en `dragon/crates/dragon_harness/src/coordinator.rs` (R-28, R-37):
+- [x] T010 Coordinador en `dragon/crates/dragon_harness/src/coordinator.rs` (R-28, R-37):
   - crea `dragon/target/harness/<AAAA-MM-DD_HH-MM-SS>_<conjunto>/` (ruta absoluta a partir de
     `CARGO_MANIFEST_DIR`);
   - lanza `std::env::current_exe()` con `--run-one` por escenario, de uno en uno, con límite de
@@ -71,14 +74,14 @@ argumentos, coordenadas). La validación de extremo a extremo la hace el propio 
   - imprime el informe, escribe `informe.txt`/`informe.json`, copia la carpeta a `ultimo/`, y
     sale con `exit_code`;
   - `git_commit` con `git rev-parse --short HEAD` (o `"desconocido"`)
-- [ ] T011 Proceso hijo en `dragon/crates/dragon_harness/src/child.rs` (R-27, R-30, R-32): `App`
+- [x] T011 Proceso hijo en `dragon/crates/dragon_harness/src/child.rs` (R-27, R-30, R-32): `App`
   con `DefaultPlugins` (ventana "Dragon Studio RD — arnés", 1280 × 720 lógicos, no maximizada,
   `scale_factor_override: Some(1.0)`, `focused: false`, `CursorOptions { hit_test: false, .. }`),
   `FeathersPlugins`, `DragonEditorPlugins`, `HarnessPlugin`, y
   `WinitSettings { focused_mode: Continuous, unfocused_mode: Continuous }`. Al terminar el
   escenario escribe `resultado.json` y envía `AppExit::Success` (o espera al cierre manual con
   `--keep-open`). Hook de pánico que escribe un `resultado.json` parcial con el mensaje
-- [ ] T012 Núcleo de ejecución en `dragon/crates/dragon_harness/src/runner.rs` (R-34,
+- [x] T012 Núcleo de ejecución en `dragon/crates/dragon_harness/src/runner.rs` (R-34,
   data-model `Step`/`StepCtx`): `HarnessPlugin` con un sistema exclusivo en `First` después de
   `MessageUpdateSystems`; ejecuta el paso actual cada frame; `Pending` hasta su `timeout` (5 s por
   defecto) → `Failed { actual: "tiempo agotado (5 s)" }`; fallo no fatal sigue, fallo fatal marca
@@ -97,53 +100,62 @@ esperado/obtenido y código de salida.
 
 **Independent Test**: quickstart de esta feature, historia 1, pasos 1–4.
 
-- [ ] T013 [P] [US1] Entrada simulada en `dragon/crates/dragon_harness/src/input.rs` (R-29): cada
+- [x] T013 [P] [US1] Entrada simulada en `dragon/crates/dragon_harness/src/input.rs` (R-29): cada
   evento escrito como mensaje específico **y** como `WindowEvent`; al mover, también
   `Window::set_physical_cursor_position`. Primitivas: mover puntero (`CursorMoved` + `MouseMotion`
   con el mismo delta), pulsar/soltar botón (`MouseButtonInput`), rueda (`MouseWheel`, `Line`),
   tecla (`KeyboardInput` con `logical_key`, `key_code`, `text` para caracteres, `repeat: false`),
   tabla carácter → `KeyCode` para dígitos, letras, `,`, `.`, `-`
-- [ ] T014 [P] [US1] Localizar elementos en `dragon/crates/dragon_harness/src/targets.rs` (R-31,
+- [x] T014 [P] [US1] Localizar elementos en `dragon/crates/dragon_harness/src/targets.rs` (R-31,
   R-33): `hierarchy_row(name)` (vía `HierarchyRow.target` + `Name`), `panel(Panel::…)` (marcadores
   de `shell.rs`), `field(property, axis)` (`TransformField`; el punto de clic es el del
   descendiente con `EditableText`), `card(type_path)` (`ComponentCard`). Centro en pantalla con
   `ComputedNode` + `UiGlobalTransform`, convertido a lógicos con el `scale_factor`. No encontrado
   o tamaño cero → error con "no se encontró <target>". Prueba unitaria de la conversión
   físico → lógico
-- [ ] T015 [US1] `ScenarioBuilder` en `dragon/crates/dragon_harness/src/builder.rs` con las
+- [x] T015 [US1] `ScenarioBuilder` en `dragon/crates/dragon_harness/src/builder.rs` con las
   acciones del contrato §2: `click_hierarchy_row`, `click`, `click_with`, `move_to`, `drag`
   (`delta` repartido en `frames`, un movimiento por frame), `wheel`, `type_into` (clic, seleccionar
   todo con `Ctrl+A`, escribir carácter a carácter), `type_text`, `key`, `chord` (modificadores →
   tecla → soltar en orden inverso, un cambio por frame), `toggle_card`, `set_window_size`,
   `wait_frames`, `wait_until`, `remember`, `not_automated`, y los modificadores `.capture()` y
   `.timeout()`. Una acción sobre un objetivo inexistente es fallo **fatal**
-- [ ] T016 [US1] Comprobaciones en `dragon/crates/dragon_harness/src/checks.rs` (contrato §2,
+- [x] T016 [US1] Comprobaciones en `dragon/crates/dragon_harness/src/checks.rs` (contrato §2,
   FR-010): `translation/rotation_deg/scale(name).x/y/z().approx(v)` (tolerancia 0,005; rotación
   0,05°), `approx_tol`, `selected`, `nothing_selected`, `field_text`, `field_warning` (`Outline`
   con `theme::WARNING`), `undo_len`, `redo_len`, `cards`, `card_first`, `card_collapsed`,
   `custom`; `check` (una vez, tras 1 frame) y `check_eventually` (hasta el límite). El mensaje de
   fallo da `esperado`/`obtenido` legibles
-- [ ] T017 [US1] Escenario de humo `000_seleccion` en `dragon/crates/dragon_harness/src/scenarios/mod.rs`:
+- [x] T017 [US1] Escenario de humo `000_seleccion` en `dragon/crates/dragon_harness/src/scenarios/mod.rs`:
   clic en la fila "Cubo" → `selected("Cubo")`. **Checkpoint**: el primer ✔ real. Si falla, revisar
   R-29 (doble escritura de eventos, posición del cursor) antes de seguir
-- [ ] T018 [US1] Escenario `002_h1_transform` en `dragon/crates/dragon_harness/src/scenarios/s002.rs`
+- [x] T018 [US1] Escenario `002_h1_transform` en `dragon/crates/dragon_harness/src/scenarios/s002.rs`
   con los pasos 1–9 de la historia 1 de `specs/002-inspector-editable/quickstart.md` como
   `H1.1` … `H1.9` (incluido el 9: con un campo del Cubo en edición, clic en la fila Torre → el
   valor se aplica al Cubo)
-- [ ] T019 [US1] Escenario `002_h2_deshacer` en `s002.rs`, pasos 1–7 de la historia 2 como
+- [x] T019 [US1] Escenario `002_h2_deshacer` en `s002.rs`, pasos 1–7 de la historia 2 como
   `H2.1` … `H2.7`; H2.6 comprueba que el texto del campo vuelve y `undo_len` no cambia; H2.7
   comprueba `undo_len(0)` y ningún `Transform` cambiado (la parte de consola llega en T027)
-- [ ] T020 [US1] Escenario `002_h3_componentes` en `s002.rs`, pasos 1–4 de la historia 3 como
+- [x] T020 [US1] Escenario `002_h3_componentes` en `s002.rs`, pasos 1–4 de la historia 3 como
   `H3.1` … `H3.4` (H3.2 con `check_eventually` y `remember` de la rotación del Planeta; H3.3
   plegar `Mesh3d`, cambiar a Cubo y volver)
-- [ ] T021 [US1] Registrar el conjunto `validar_002` con los tres escenarios en
+- [x] T021 [US1] Registrar el conjunto `validar_002` con los tres escenarios en
   `scenarios/mod.rs` y ejecutar `cargo harness validar_002`. Corregir los escenarios (no el
   editor) hasta que reflejen el quickstart de la 002. **Si un paso falla porque el editor tiene un
   defecto real, anotarlo en `specs/003-arnes-pruebas/quickstart.md` y avisar a RD: no se corrige
   el editor dentro de esta tarea**
+
+  **Hecho**: ejecutado. Un ajuste de escenario (H3.4 pedía más que el quickstart: un marcador
+  registrado sin campos, `TransformTreeChanged`, puede tener la tarjeta vacía). Los 6 ✘ restantes
+  son el defecto real D-003-01, anotado en el quickstart y comunicado a RD.
 - [ ] T022 [US1] Validar la historia 1 con el quickstart de esta feature (pasos 1–4: ejecución
   limpia, defecto introducido en `parse_number`, conjunto inexistente, ratón real encima) y anotar
   el resultado
+
+  **Parcial (2026-12-09)**: paso 1 ejecutado (20 ✔ / 6 ✘ por un defecto real del editor, ver
+  el quickstart); paso 2 ✔ (quitar la coma en `parse_number` → H1.2 ✘ "esperado X = 1,50 /
+  obtenido 5,00", código 1; revertido); paso 3 ✔ (`cargo harness nada` → código 2, sin ventana).
+  **Falta el paso 4** (mover el ratón real sobre la ventana durante la ejecución): necesita a RD.
 
 **Checkpoint**: MVP. La 002 se valida con un comando.
 
@@ -155,14 +167,18 @@ esperado/obtenido y código de salida.
 
 **Independent Test**: quickstart, historia 2.
 
-- [ ] T023 [US2] Capturas en `dragon/crates/dragon_harness/src/capture.rs` (R-35):
+- [x] T023 [US2] Capturas en `dragon/crates/dragon_harness/src/capture.rs` (R-35):
   `Screenshot::primary_window()` + `save_to_disk(<carpeta del escenario>/<id del paso>.png)`; el
   paso queda `Pending` hasta `ScreenshotCaptured` y el archivo existe; si se agota el tiempo,
   aviso "captura no disponible" sin fallar el paso
-- [ ] T024 [US2] En `runner.rs`: captura automática tras cada paso fallido antes de seguir, y tras
+- [x] T024 [US2] En `runner.rs`: captura automática tras cada paso fallido antes de seguir, y tras
   cada paso con `.capture()`; ruta relativa en `StepResult.screenshot`
-- [ ] T025 [US2] Marcar `.capture()` en H1.8 (aviso de escala 0), H2.3, H3.1 y H3.3 en `s002.rs`;
+- [x] T025 [US2] Marcar `.capture()` en H1.8 (aviso de escala 0), H2.3, H3.1 y H3.3 en `s002.rs`;
   validar con el quickstart, historia 2, pasos 1–3
+
+  **Hecho**: las capturas existen y se ven (H1.8.png muestra el campo de escala X sin aviso, que
+  es el defecto D-003-01); cada paso fallido tiene su captura; cada ejecución tiene su carpeta.
+  Las capturas se adelantaron a la fase de la US1 porque son la evidencia que necesita la IA.
 
 ---
 

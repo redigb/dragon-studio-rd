@@ -59,6 +59,11 @@ impl EditorHistory {
     pub fn undo_len(&self) -> usize {
         self.undo.len()
     }
+
+    /// Cantidad de cambios que se pueden rehacer.
+    pub fn redo_len(&self) -> usize {
+        self.redo.len()
+    }
 }
 
 /// Peticiones de deshacer y rehacer; las procesa el [`HistoryPlugin`].
@@ -192,6 +197,21 @@ mod tests {
     fn run(world: &mut World, command: HistoryCommand) {
         world.write_message(command);
         apply_history_commands(world);
+    }
+
+    #[test]
+    fn redo_len_counts_undone_changes() {
+        let mut world = world_with_history();
+        let a = world.spawn(Value(0)).id();
+        change(&mut world, a, 1);
+        change(&mut world, a, 2);
+        assert_eq!(world.resource::<EditorHistory>().redo_len(), 0);
+        run(&mut world, HistoryCommand::Undo);
+        run(&mut world, HistoryCommand::Undo);
+        let history = world.resource::<EditorHistory>();
+        assert_eq!((history.undo_len(), history.redo_len()), (0, 2));
+        change(&mut world, a, 5);
+        assert_eq!(world.resource::<EditorHistory>().redo_len(), 0);
     }
 
     #[test]

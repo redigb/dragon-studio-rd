@@ -69,10 +69,44 @@ Detalles del comando, los códigos de salida y la API: [contracts/harness-api.md
 | SC-004: 3 defectos introducidos (uno por historia de la 002) | 3 detectados | _pendiente_ |
 | SC-005: escenario nuevo de 5 pasos | < 15 min | _pendiente_ |
 | SC-006: la IA valida la 002 solo con informe y capturas | sí | _pendiente_ |
-| SC-007: recompilación del editor tras cambiar un texto de `inspector/mod.rs` | igual que antes (~4,7 s) | _pendiente_ |
+| SC-007: recompilación del editor tras cambiar un texto de `inspector/mod.rs` | igual que antes (~4,7 s) | _pendiente_ (línea base: 4,71 / 4,79 s, 2026-12-08) |
 
 ## Resultado de la validación de la 001 y la 002
 
 Al terminar, el informe de `cargo harness todo` cierra las tareas pendientes:
 T026 de la 001 (cámara), T001, T030 y T033 de la 002 (historias y métricas). Copiar aquí la línea
 de resumen y la fecha, y actualizar los `quickstart.md` de la 001 y la 002 con las métricas.
+
+## Defectos del editor encontrados por el arnés
+
+### D-003-01 · Tras confirmar un campo, el campo conserva el foco del teclado (feature 002)
+
+**Encontrado**: 2026-12-09, primera ejecución de `cargo harness validar_002` (20 ✔ / 6 ✘).
+
+**Síntoma** (capturas `002_h1_transform/H1.3.png`, `H1.8.png`, `002_h2_deshacer/H2.2c.png`):
+después de escribir un valor y pulsar Enter, el campo sigue en modo edición (con las flechas
+`‹ ›`). Mientras tanto:
+
+- un texto inválido (`hola`) sigue visible en vez de volver a 1,50 (H1.3);
+- la escala 0 no muestra el aviso de color (H1.8);
+- `Ctrl+Z`, `Ctrl+Y` y `Ctrl+Shift+Z` no actúan sobre el historial (H2.2a/b/c); hay que hacer clic
+  en otro sitio primero;
+- tras arrastrar un campo, `Ctrl+Z` tampoco deshace el arrastre (H2.4; probablemente la misma
+  causa: el arrastre empieza con una pulsación que da el foco al campo).
+
+**Causa** (leída en el código): `number_input_on_enter_key` de feathers sale del modo edición
+pero no quita el foco; `sync_fields` no actualiza el campo enfocado
+(`dragon_editor/src/inspector/transform_editor.rs`), y `read_shortcuts` ignora los atajos si el
+foco está en un `EditableText` (`dragon_editor/src/history.rs`).
+
+**Nota**: H2.3 (rehacer) sale ✔ en esa ejecución, pero no prueba nada mientras exista D-003-01,
+porque los cambios nunca llegaron a deshacerse.
+
+**Estado**: pendiente de decisión de RD (corrección en la 002 o feature aparte). No se corrige
+dentro de la 003 (T021).
+
+### Observación: cierre del proceso con 0xC0000005
+
+En la primera ejecución, el proceso de `002_h1_transform` terminó con el código -1073741819
+(violación de acceso) **después** de completar y guardar todos sus pasos. No se reprodujo en
+tres ejecuciones seguidas ni en las siguientes. Se vigila con SC-003 (5 ejecuciones seguidas).
