@@ -8,16 +8,17 @@ Leyenda: ✅ terminada · 🔨 en curso · ⏳ pendiente
 | # | Feature | Qué entrega | Estado |
 |---|---------|-------------|--------|
 | 001 | [Editor base](../specs/001-editor-base/spec.md) | Ventana del editor (Jerarquía, Escena 3D, Inspector, barras), cámara orbital, selección, compilación rápida | ✅ implementada · falta probar a mano la cámara (historia 4) |
-| 002 | [Inspector editable + deshacer/rehacer](../specs/002-inspector-editable/spec.md) | Editar el `Transform`, historial de deshacer/rehacer, ver todos los componentes (solo lectura) | 🔨 implementada · faltan la validación manual (historias 1–3) y las métricas de pantalla |
+| 002 | [Inspector editable + deshacer/rehacer](../specs/002-inspector-editable/spec.md) | Editar el `Transform`, historial de deshacer/rehacer, ver todos los componentes (solo lectura) | 🔨 implementada · historias 1–2 validadas con el arnés; faltan el paso 5 de la historia 3 y los FPS |
 | 002b | Edición genérica de componentes | Editar cualquier componente vía `Reflect` (números, booleanos, textos, colores, vectores) y renombrar objetos | ⏳ |
-| 003 | Escenas y proyecto | Crear/abrir proyecto, guardar y cargar escenas, separar `dragon_runtime` del editor | ⏳ |
-| 004 | Herramientas en la Escena | Seleccionar con clic en el 3D, gizmos de mover/rotar/escalar, rejilla | ⏳ |
-| 005 | Play / Stop en el editor | Ejecutar el juego dentro del editor y restaurar la escena al detenerlo | ⏳ |
-| 006 | Exportar a Android | `dragon export android`: verificación de SDK/NDK, `cargo-ndk`, Gradle con `GameActivity`, APK/AAB | ⏳ |
-| 007 | Navegador de assets | Explorar, previsualizar e importar assets con recarga en caliente | ⏳ |
-| 008 | Iteración de código en caliente | Hotpatching de sistemas Rust sin reiniciar | ⏳ |
-| 009 | Paneles acoplables y espacios de trabajo | Reorganizar paneles con pestañas; espacios por rol | ⏳ |
-| 010 | Editor y juego en procesos separados | Comunicación por Bevy Remote Protocol (D-12) | ⏳ |
+| 003 | [Arnés de pruebas automáticas](../specs/003-arnes-pruebas/spec.md) | `cargo harness`: abre el editor real, simula ratón y teclado, comprueba, mide y deja informe y capturas. Fase 2 (otra feature): control remoto con BRP + MCP (P-01) | 🔨 MVP hecho (US1 + capturas); faltan métricas de FPS, cámara de la 001, scroll y cierre |
+| 004 | Escenas y proyecto | Crear/abrir proyecto, guardar y cargar escenas, separar `dragon_runtime` del editor | ⏳ |
+| 005 | Herramientas en la Escena | Seleccionar con clic en el 3D, gizmos de mover/rotar/escalar, rejilla | ⏳ |
+| 006 | Play / Stop en el editor | Ejecutar el juego dentro del editor y restaurar la escena al detenerlo | ⏳ |
+| 007 | Exportar a Android | `dragon export android`: verificación de SDK/NDK, `cargo-ndk`, Gradle con `GameActivity`, APK/AAB | ⏳ |
+| 008 | Navegador de assets | Explorar, previsualizar e importar assets con recarga en caliente | ⏳ |
+| 009 | Iteración de código en caliente | Hotpatching de sistemas Rust sin reiniciar | ⏳ |
+| 010 | Paneles acoplables y espacios de trabajo | Reorganizar paneles con pestañas; espacios por rol | ⏳ |
+| 011 | Editor y juego en procesos separados | Comunicación por Bevy Remote Protocol (D-12) | ⏳ |
 
 El orden puede cambiar; cualquier cambio se registra aquí con su motivo.
 
@@ -38,3 +39,10 @@ El orden puede cambiar; cualquier cambio se registra aquí con su motivo.
   fuera de la meta de 3 s (regresión respecto de la 001; propuesta en el quickstart de la 002).
   Pendiente de RD: validar a mano las historias 1–3 de la 002 y la cámara de la 001, y medir FPS
   y arranque.
+- 2026-12-08 — Feature 003 nueva: arnés de pruebas automáticas, para que la IA pueda validar sin
+  pantalla. Las features pendientes se desplazan un número (escenas pasa a 004 … procesos
+  separados a 011). Constitución v1.1.0: D-15 (pasar el arnés cuenta como verificación) y D-16
+  (máximos: arranque 6 s, 30 FPS).
+- 2026-12-09 — MVP del arnés: `cargo harness validar_002`. La primera ejecución encontró el
+  defecto D-003-01 en la 002 (el campo conservaba el foco tras Enter: `Ctrl+Z` no actuaba y
+  faltaba el aviso de escala 0); corregido. 002: 26/26 ✔. Arranque medido: 1,5–2,5 s.

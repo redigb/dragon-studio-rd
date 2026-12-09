@@ -1,5 +1,5 @@
 //! Escena de demostración (FR-005). Temporal: se reemplaza cuando existan escenas reales
-//! (feature 003 de la hoja de ruta).
+//! (feature 004 de la hoja de ruta).
 
 use bevy::prelude::*;
 

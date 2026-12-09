@@ -79,7 +79,7 @@ Pruebas automáticas que debe incluir la feature (sin ventana, con `World`/`App`
 | Métrica | Meta | Resultado |
 |---------|------|-----------|
 | Recompilación incremental tras cambiar un texto de `inspector/mod.rs` | ≤ 3 s (máx. 10 s) | **7,2–7,7 s** (biblioteca 6,1 s + binario 1,9 s), 2026-10-17. Dentro del máximo, fuera de la meta: regresión respecto de la 001 (3,67 s) |
-| Editor compilado → interfaz completa | ≤ 3 s | _pendiente_ |
+| Editor compilado → interfaz completa | ≤ 3 s | ✅ 1,50–2,46 s (arnés de la 003, 2026-12-09; una medición aislada de 3,11 s en el primer arranque del día) |
 | FPS con Planeta seleccionado y todas las tarjetas desplegadas | ≥ 60 | _pendiente_ |
 | SC-001: mover el Cubo a una posición exacta escribiendo | < 10 s | _pendiente_ |
 
@@ -88,3 +88,14 @@ duplicó su código, y `bsn!`, los observadores y la reflexión añaden instanci
 Propuesta para una feature posterior (principio III): separar el Inspector y el historial en
 crates propios (`dragon_inspector`, `dragon_history`), para que un cambio en un panel recompile
 solo ese crate.
+
+## Validación con el arnés (2026-12-09)
+
+`cargo harness validar_002` (feature 003; constitución D-15): **26/26 ✔** (historias 1 y 2
+completas, historia 3 pasos 1–4). La primera ejecución dio 20 ✔ / 6 ✘ por el defecto
+**D-003-01** (el campo conservaba el foco del teclado tras Enter o tras arrastrar: el texto
+inválido no volvía, faltaba el aviso de escala 0 y `Ctrl+Z`/`Ctrl+Y` no llegaban al historial).
+Corregido en `inspector/transform_editor.rs`: al confirmar un valor (Enter o fin de arrastre) el
+campo suelta el foco. Detalle en `specs/003-arnes-pruebas/quickstart.md`.
+
+Pendiente: paso 5 de la historia 3 (rueda en el Inspector con poca altura), FPS y SC-001.

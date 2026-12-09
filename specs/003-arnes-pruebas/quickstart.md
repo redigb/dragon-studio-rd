@@ -102,8 +102,15 @@ foco está en un `EditableText` (`dragon_editor/src/history.rs`).
 **Nota**: H2.3 (rehacer) sale ✔ en esa ejecución, pero no prueba nada mientras exista D-003-01,
 porque los cambios nunca llegaron a deshacerse.
 
-**Estado**: pendiente de decisión de RD (corrección en la 002 o feature aparte). No se corrige
-dentro de la 003 (T021).
+**Estado**: ✅ corregido el 2026-12-09 por decisión de RD, como arreglo de la 002: al confirmar un
+valor (Enter o fin de un arrastre) el campo suelta el foco (`FieldFocus::release` en
+`dragon_editor/src/inspector/transform_editor.rs`). `cargo harness validar_002`: 26/26 ✔ en
+tres ejecuciones seguidas.
+
+### Observación: escala Z de la Torre muestra «1» en lugar de «1.00»
+
+En las capturas `H1.8.png` (antes y después de la corrección), el campo de escala Z de la Torre
+muestra `1` mientras Y muestra `1.00`. Es solo de presentación; sin investigar.
 
 ### Observación: cierre del proceso con 0xC0000005
 

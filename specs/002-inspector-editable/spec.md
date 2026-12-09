@@ -4,7 +4,8 @@
 
 **Created**: 2026-10-14
 
-**Status**: Implementada; pendiente la validación manual (ver `quickstart.md`)
+**Status**: Implementada; historias 1 y 2 validadas con el arnés de la 003 (2026-12-09, tras corregir
+el defecto D-003-01); historia 3 validada salvo el paso 5; faltan los FPS (ver `quickstart.md`)
 
 **Input**: User description: "Feature 002 del ROADMAP: convertir el Inspector de solo lectura en
 editable, con deshacer/rehacer. Alcance acordado (opción C): editar el Transform, deshacer/rehacer

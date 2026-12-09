@@ -1,6 +1,7 @@
 //! Edición del `Transform` desde el Inspector (historia 1) y su registro en el historial
 //! (historia 2). Research R-13, R-16 … R-21 y R-25.
 
+use bevy::ecs::system::SystemParam;
 use bevy::feathers::controls::{FeathersNumberInput, NumberInputUnits, NumberInputValue};
 use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input_focus::{FocusGained, FocusLost, FocusedInput, InputFocus};
@@ -235,6 +236,31 @@ fn spawn_field(
         .observe(on_field_key);
 }
 
+/// Foco del teclado de los campos (defecto D-003-01).
+#[derive(SystemParam)]
+pub struct FieldFocus<'w, 's> {
+    focus: Option<ResMut<'w, InputFocus>>,
+    parents: Query<'w, 's, &'static ChildOf>,
+}
+
+impl FieldFocus<'_, '_> {
+    /// Quita el foco al texto del campo `field_entity` si lo tiene: un campo que confirmó su valor
+    /// deja de estar en edición, para que el Inspector vuelva a mostrar el valor real (y el aviso
+    /// de escala 0) y los atajos de deshacer/rehacer actúen sobre el historial.
+    fn release(&mut self, field_entity: Entity) {
+        let Some(focus) = self.focus.as_mut() else {
+            return;
+        };
+        let focused_here = focus
+            .get()
+            .and_then(|entity| self.parents.get(entity).ok())
+            .is_some_and(|parent| parent.parent() == field_entity);
+        if focused_here {
+            focus.clear();
+        }
+    }
+}
+
 /// Empieza una sesión para el objeto seleccionado si `field_entity` no tiene una.
 fn ensure_session(
     session: &mut EditSession,
@@ -260,6 +286,10 @@ fn ensure_session(
 
 /// Aplica los valores del campo al objeto: en vivo durante un arrastre y, al terminar, registra
 /// un único cambio si el valor cambió (FR-010, FR-012).
+#[expect(
+    clippy::too_many_arguments,
+    reason = "observador de Bevy: cada parámetro es un recurso o una consulta"
+)]
 fn on_field_value_change(
     change: On<ValueChange<f32>>,
     fields: Query<(&TransformField, Has<CancelEdit>)>,
@@ -267,6 +297,7 @@ fn on_field_value_change(
     mut session: ResMut<EditSession>,
     mut objects: Query<(&mut Transform, Option<&Name>)>,
     history: Option<ResMut<EditorHistory>>,
+    mut field_focus: FieldFocus,
     mut commands: Commands,
 ) {
     let field_entity = change.source;
@@ -296,6 +327,8 @@ fn on_field_value_change(
         return;
     }
     session.0 = None;
+    // Al confirmar (Enter o fin de un arrastre), el campo suelta el foco.
+    field_focus.release(field_entity);
     let edited = apply_field(active.before, field, change.value) != active.before;
     if edited && let Some(mut history) = history {
         let object = label_for(active.entity, name);
@@ -330,6 +363,7 @@ fn on_field_key(
     keys: Res<ButtonInput<KeyCode>>,
     fields: Query<&TransformField>,
     mut session: ResMut<EditSession>,
+    mut field_focus: FieldFocus,
     mut commands: Commands,
 ) {
     let field_entity = key.event_target();
@@ -342,6 +376,12 @@ fn on_field_key(
     let active = session
         .0
         .filter(|active| active.field_entity == field_entity);
+    // Enter confirma aunque el texto no sea válido: también entonces el campo suelta el foco y
+    // vuelve a mostrar el valor real (H1.3 del quickstart de la 002).
+    if key.input.key_code == KeyCode::Enter {
+        field_focus.release(field_entity);
+        return;
+    }
     if key.input.logical_key == Key::Escape {
         commands.entity(field_entity).insert(CancelEdit);
         if active.is_some() {

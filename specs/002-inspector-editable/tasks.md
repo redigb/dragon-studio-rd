@@ -81,7 +81,7 @@ arrastrar sobre su escala Y y ver que se estira en tiempo real (quickstart, hist
 - [x] T012 [US1] En `dragon/crates/dragon_editor/src/inspector/mod.rs`, cuando cambie `Selection`, ejecutar `InputFocus::clear()`, para que una edición en curso se confirme sobre el objeto original (caso borde "cambio de selección", R-19)
 - [x] T013 [US1] Implementar el aviso de escala 0 en `dragon/crates/dragon_editor/src/inspector/transform_editor.rs`: si un campo de escala vale exactamente `0.0`, insertar `Outline` de 1 px con `theme::WARNING`, y quitarlo cuando deje de valer 0 (R-25)
 - [x] T014 [US1] Ajustar las pruebas existentes del Inspector (`rotation_degrees` y el formato) a la nueva ubicación en `dragon/crates/dragon_editor/src/inspector/`, y comprobar que `cargo test` y `cargo clippy -- -D warnings` pasan
-- [ ] T015 [US1] Validar a mano la historia 1 con los pasos 1–9 de `specs/002-inspector-editable/quickstart.md` y anotar el resultado — **pendiente: validación manual de RD** (la sesión no tenía acceso a la pantalla)
+- [x] T015 [US1] Validar a mano la historia 1 con los pasos 1–9 de `specs/002-inspector-editable/quickstart.md` y anotar el resultado — Validada con el arnés de la 003 (`cargo harness validar_002`, constitución D-15) el 2026-12-09: 26/26 ✔ tras corregir D-003-01. H1.3 y H1.8 fallaban por D-003-01.
 
 **Checkpoint**: la historia 1 se puede verificar de forma independiente (editar sin historial).
 
@@ -119,7 +119,7 @@ arrastrar sobre su escala Y y ver que se estira en tiempo real (quickstart, hist
   - el cierre final de `EditSession` registra el cambio con `Option<ResMut<EditorHistory>>`, y solo si `after != before` (FR-010, FR-012)
 - [x] T021 [US2] Escribir pruebas de la sesión de edición en `dragon/crates/dragon_editor/src/inspector/transform_editor.rs`, con una `App` mínima y eventos `ValueChange<f32>` disparados a mano: varios eventos no finales seguidos de uno final producen exactamente **un** registro, y un final con el mismo valor no produce ninguno (SC-003)
 - [x] T022 [US2] Implementar `Ctrl+Z` dentro de un campo en `dragon/crates/dragon_editor/src/inspector/transform_editor.rs` (deshacer de un nivel, FR-014): el observador de teclado del campo, con `Ctrl+Z`, reinserta `NumberInputValue` con el valor de `EditSession.before` sin confirmar ni tocar el historial. `Ctrl+Y` dentro del campo no hace nada
-- [ ] T023 [US2] Validar a mano la historia 2 con los pasos 1–7 de `specs/002-inspector-editable/quickstart.md` y anotar el resultado — **pendiente: validación manual de RD** (la sesión no tenía acceso a la pantalla)
+- [x] T023 [US2] Validar a mano la historia 2 con los pasos 1–7 de `specs/002-inspector-editable/quickstart.md` y anotar el resultado — Validada con el arnés de la 003 (`cargo harness validar_002`, constitución D-15) el 2026-12-09: 26/26 ✔ tras corregir D-003-01. H2.2 y H2.4 fallaban por D-003-01.
 
 **Checkpoint**: las historias 1 y 2 funcionan juntas; el historial está listo para futuras herramientas.
 
@@ -156,7 +156,7 @@ cambiar de objeto y volver (quickstart, historia 3).
   - `PointerClick` en el encabezado alterna `Display::None` en el cuerpo;
   - un chevron con `bevy::feathers::display::icon` (`icons::CHEVRON_DOWN` / `CHEVRON_RIGHT`);
   - la tarjeta fija del Transform también se puede plegar
-- [ ] T030 [US3] Validar a mano la historia 3 con los pasos 1–5 de `specs/002-inspector-editable/quickstart.md` y anotar el resultado — **pendiente: validación manual de RD** (la sesión no tenía acceso a la pantalla)
+- [ ] T030 [US3] Validar a mano la historia 3 con los pasos 1–5 de `specs/002-inspector-editable/quickstart.md` y anotar el resultado — **parcial**: pasos 1–4 ✔ con el arnés (2026-12-09); falta el paso 5 (rueda en el Inspector con poca altura), que automatiza T031 de la 003
 
 **Checkpoint**: las tres historias funcionan.
 
