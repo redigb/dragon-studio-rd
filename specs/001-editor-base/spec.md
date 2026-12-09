@@ -4,7 +4,7 @@
 
 **Created**: 2026-10-14
 
-**Status**: Implementada — pendiente la validación manual de la historia 4 (ver `quickstart.md`)
+**Status**: Implementada y validada (historia 4 con el arnés de la 003, 2026-12-09; ver `quickstart.md`)
 
 **Input**: User description: "Primera implementación de Dragon Studio RD, solo sobre Bevy (sin
 Jackdaw): una ventana de editor con aspecto profesional donde se vea una escena, su jerarquía y un

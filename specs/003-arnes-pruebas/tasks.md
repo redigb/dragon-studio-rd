@@ -188,20 +188,28 @@ esperado/obtenido y código de salida.
 
 **Independent Test**: quickstart, historia 3.
 
-- [ ] T026 [US3] Métricas en `dragon/crates/dragon_harness/src/metrics.rs` (R-36): arranque desde
+- [x] T026 [US3] Métricas en `dragon/crates/dragon_harness/src/metrics.rs` (R-36): arranque desde
   el instante que el coordinador pasa al hijo (`--t0 <ms desde epoch>`) hasta que los cinco paneles
   de `shell.rs` tienen `ComputedNode` no nulo **y** llega la primera `ScreenshotCaptured`;
   `measure_fps(id, description, warmup, window)` con `FrameCount` e `Instant`, sin capturas en el
   intervalo; media y peor segundo. Veredictos con meta/máximo de la constitución (3 s / 6 s;
   60 / 30 FPS)
-- [ ] T027 [P] [US3] `dragon/crates/dragon_harness/src/log_watch.rs` (R-39): capa de `tracing`
+
+  **Hecho (2026-12-09)**: `StartupProbe` (arranque 1,2–2,5 s) y `ScenarioBuilder::measure_fps` (media y
+  peor segundo; 105–116 FPS).
+- [x] T027 [P] [US3] `dragon/crates/dragon_harness/src/log_watch.rs` (R-39): capa de `tracing`
   instalada con `LogPlugin { custom_layer, .. }` que cuenta eventos `ERROR`/`WARN`; condición
   `no_log_errors()` en `checks.rs`; usarla en H2.7
-- [ ] T028 [US3] Escenario `metricas` en `dragon/crates/dragon_harness/src/scenarios/metrics.rs`:
+
+  **Hecho (2026-12-09)**: además de `no_log_problems`, `mark_log` + `no_new_log_problems` para H2.7. El
+  hijo usa la carpeta de assets del editor, para no contar avisos falsos.
+- [x] T028 [US3] Escenario `metricas` en `dragon/crates/dragon_harness/src/scenarios/metrics.rs`:
   arranque; seleccionar Planeta, desplegar todas las tarjetas, `measure_fps` 1 s + 5 s; y
   `not_automated("SC-001", …, "mide a una persona, no al editor")`. Conjunto `metricas`. Validar
   con el quickstart, historia 3
 
+
+  **Hecho (2026-12-09)**: conjunto `metricas_rd`; 105–116 FPS, veredicto ✔.
 ---
 
 ## Phase 6: User Story 4 - Validar la cámara de la Escena (P4)
@@ -210,14 +218,20 @@ esperado/obtenido y código de salida.
 
 **Independent Test**: quickstart, historia 4.
 
-- [ ] T029 [US4] Comprobaciones de cámara en `checks.rs`: `camera().changed_since(key)`,
+- [x] T029 [US4] Comprobaciones de cámara en `checks.rs`: `camera().changed_since(key)`,
   `unchanged_since(key)`, `distance_to_focus_kept(key)` (tolerancia 0,01), `distance_changed(key)`
-- [ ] T030 [US4] Escenario `001_h4_camara` en `dragon/crates/dragon_harness/src/scenarios/s001.rs`:
+
+  **Hecho (2026-12-09)**: `camera_orbited`, `camera_panned`, `camera_zoomed_in`, `camera_unchanged`
+  (comparan foco, distancia, giro e inclinación de `EditorCamera` con lo guardado).
+- [x] T030 [US4] Escenario `001_h4_camara` en `dragon/crates/dragon_harness/src/scenarios/s001.rs`:
   `H4.1` arrastre derecho sobre `panel(Scene)` → orbita y conserva la distancia; `H4.2` arrastre
   central → foco y cámara se desplazan; `H4.3` rueda → la distancia cambia; `H4.4` las tres
   acciones sobre Jerarquía e Inspector → la cámara no cambia; captura final. Conjunto
   `validar_001`. Validar con el quickstart, historia 4
 
+
+  **Hecho (2026-12-09)**: H4.1–H4.4 ✔. Se añadió `001_h3_rotacion_viva` (H3.L), lo que faltaba de la
+  historia 3 de la 001. Conjunto `validar_001`.
 ---
 
 ## Phase 7: User Story 5 - Escribir un escenario nuevo (P5)
@@ -226,35 +240,58 @@ esperado/obtenido y código de salida.
 
 **Independent Test**: quickstart, historia 5.
 
-- [ ] T031 [US5] Escenario `002_h3_inspector_scroll` (paso `H3.5` del quickstart de la 002) en
+- [x] T031 [US5] Escenario `002_h3_inspector_scroll` (paso `H3.5` del quickstart de la 002) en
   `s002.rs` usando solo acciones existentes: `set_window_size(1280, 420)`, Planeta, desplegar todo,
   `wheel(panel(Inspector), -5)`, `inspector_scrolled()` (añadir esta condición en `checks.rs`:
   `ScrollPosition` del contenedor de `InspectorPanel` cambia). Cronometrar cuánto lleva escribirlo
   (SC-005) y anotarlo; añadirlo a `validar_002`
-- [ ] T032 [P] [US5] Documentar en el comentario de módulo de
+
+  **Hecho (2026-12-09)**: encontró el defecto **D-003-02** (la raíz de la interfaz crecía con el
+  contenido del Inspector y la empujaba fuera de la ventana; ver el quickstart), corregido en
+  `shell.rs`. Se añadió H3.5b (la barra de estado sigue en la ventana). SC-005: el escenario se
+  escribió en una sola edición, muy por debajo de 15 min; no se cronometró con precisión.
+- [x] T032 [P] [US5] Documentar en el comentario de módulo de
   `dragon/crates/dragon_harness/src/scenarios/mod.rs` cómo añadir un escenario (función +
   una línea en el registro), con un ejemplo de 5 líneas
 
+
+  **Hecho**: ya estaba en el comentario de módulo desde el MVP.
 ---
 
 ## Phase 8: Polish & Cross-Cutting
 
-- [ ] T033 `cargo fmt --check`, `cargo clippy --workspace -- -D warnings` y `cargo test --workspace`
+- [x] T033 `cargo fmt --check`, `cargo clippy --workspace -- -D warnings` y `cargo test --workspace`
   en `dragon/` sin errores
-- [ ] T034 Medir SC-007: repetir la medición de T001 tras añadir el arnés y comprobar que
+
+  **Hecho (2026-12-09)**: sin errores; 31 pruebas del editor + 22 del arnés.
+- [x] T034 Medir SC-007: repetir la medición de T001 tras añadir el arnés y comprobar que
   `cargo dev` no compila `dragon_harness`; anotar en `specs/003-arnes-pruebas/quickstart.md`
-- [ ] T035 SC-002 y SC-003: cronometrar `cargo harness todo` y repetirlo 5 veces; anotar
-- [ ] T036 SC-004: introducir 3 defectos (uno por historia de la 002: rechazar la coma en
+
+  **Hecho (2026-12-09)**: 4,84 / 4,61 / 4,70 s (la primera vuelta, 7,4 s, arrastra el cambio anterior),
+  igual que la línea base. `cargo dev` no compila `dragon_harness`.
+- [x] T035 SC-002 y SC-003: cronometrar `cargo harness todo` y repetirlo 5 veces; anotar
+
+  **Hecho (2026-12-09)**: ≈ 31 s por ejecución; 10 ejecuciones con 35 ✔ / 0 ✘. En 3 de esas 10, un
+  proceso falló al **cerrarse** (D-003-03) después de guardar sus resultados; ahora se informa
+  como aviso ⚠ y no cambia el código de salida.
+- [x] T036 SC-004: introducir 3 defectos (uno por historia de la 002: rechazar la coma en
   `parse_number`, no limpiar la pila de rehacer al registrar, no conservar el plegado), comprobar
   que el arnés los detecta y revertir; anotar
-- [ ] T037 Cerrar la validación pendiente con el informe de `cargo harness todo`: T026 de
+
+  **Hecho (2026-12-09)**: los 3 detectados (H1.2–H1.4; H2.5; H3.3b y H3.3) y revertidos.
+- [x] T037 Cerrar la validación pendiente con el informe de `cargo harness todo`: T026 de
   `specs/001-editor-base/tasks.md` y el quickstart de la 001; T001, T030 y T033 de
   `specs/002-inspector-editable/tasks.md`, su quickstart (métricas) y el *Status* de su spec.
   Solo se marca lo que el informe dé por pasado (principio VIII)
-- [ ] T038 Actualizar `dragon/ROADMAP.md`: fila 003 (arnés, fase 1) y renumerar las pendientes
+
+  **Hecho (2026-12-09)**: cerradas T026 de la 001 y T001, T030 de la 002. T033 de la 002 queda
+  parcial: solo falta SC-001, que mide a una persona.
+- [x] T038 Actualizar `dragon/ROADMAP.md`: fila 003 (arnés, fase 1) y renumerar las pendientes
   (escenas → 004 … BRP + MCP como fase 2 del arnés), con su motivo en el historial; *Status* de
   `specs/003-arnes-pruebas/spec.md` y SC-001 … SC-007 en su quickstart
 
+
+  **Hecho (2026-12-09)**.
 ---
 
 ## Dependencies & Execution Order

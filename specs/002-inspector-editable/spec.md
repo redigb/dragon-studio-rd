@@ -4,8 +4,8 @@
 
 **Created**: 2026-10-14
 
-**Status**: Implementada; historias 1 y 2 validadas con el arnés de la 003 (2026-12-09, tras corregir
-el defecto D-003-01); historia 3 validada salvo el paso 5; faltan los FPS (ver `quickstart.md`)
+**Status**: Implementada y validada con el arnés de la 003 (2026-12-09; corregidos D-003-01 y D-003-02).
+Solo queda SC-001, que mide a una persona (ver `quickstart.md`)
 
 **Input**: User description: "Feature 002 del ROADMAP: convertir el Inspector de solo lectura en
 editable, con deshacer/rehacer. Alcance acordado (opción C): editar el Transform, deshacer/rehacer

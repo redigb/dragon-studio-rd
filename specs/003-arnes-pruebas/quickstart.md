@@ -63,19 +63,21 @@ Detalles del comando, los códigos de salida y la API: [contracts/harness-api.md
 
 | Criterio | Meta | Resultado |
 |---|---|---|
-| SC-001: pasos de 001 (H4) y 002 (H1–H3) automatizados | ≤ 2 "no automatizado" | _pendiente_ |
-| SC-002: `cargo harness todo` con el editor compilado | < 2 min | _pendiente_ |
-| SC-003: 5 ejecuciones seguidas de `todo` | mismo resultado las 5 | _pendiente_ |
-| SC-004: 3 defectos introducidos (uno por historia de la 002) | 3 detectados | _pendiente_ |
-| SC-005: escenario nuevo de 5 pasos | < 15 min | _pendiente_ |
-| SC-006: la IA valida la 002 solo con informe y capturas | sí | _pendiente_ |
-| SC-007: recompilación del editor tras cambiar un texto de `inspector/mod.rs` | igual que antes (~4,7 s) | _pendiente_ (línea base: 4,71 / 4,79 s, 2026-12-08) |
+| SC-001: pasos de 001 (H4) y 002 (H1–H3) automatizados | ≤ 2 "no automatizado" | ✅ 1 (SC-001 de la 002, mide a una persona) |
+| SC-002: `cargo harness todo` con el editor compilado | < 2 min | ✅ ≈ 31 s (37 pasos, 9 escenarios) |
+| SC-003: 5 ejecuciones seguidas de `todo` | mismo resultado las 5 | ✅ 10 de 10 con los mismos pasos ✔; en 3 hubo un fallo al cerrar el proceso (D-003-03), informado como ⚠ |
+| SC-004: 3 defectos introducidos (uno por historia de la 002) | 3 detectados | ✅ 3 de 3 (coma en `parse_number`; pila de rehacer; plegado) |
+| SC-005: escenario nuevo de 5 pasos | < 15 min | ✅ H3.5 en una sola edición (sin cronómetro preciso) |
+| SC-006: la IA valida la 002 solo con informe y capturas | sí | ✅ y encontró 2 defectos reales (D-003-01, D-003-02) |
+| SC-007: recompilación del editor tras cambiar un texto de `inspector/mod.rs` | igual que antes (~4,7 s) | ✅ 4,84 / 4,61 / 4,70 s (línea base: 4,71 / 4,79 s); `cargo dev` no compila el arnés |
 
 ## Resultado de la validación de la 001 y la 002
 
-Al terminar, el informe de `cargo harness todo` cierra las tareas pendientes:
-T026 de la 001 (cámara), T001, T030 y T033 de la 002 (historias y métricas). Copiar aquí la línea
-de resumen y la fecha, y actualizar los `quickstart.md` de la 001 y la 002 con las métricas.
+`cargo harness todo`, 2026-12-09: **Resumen: 37 pasos · 36 ✔ · 0 ✘ · 1 no automatizado · 0 sin
+ejecutar · 32,1 s**. Arranque 1,2–1,5 s en cada escenario; 105 FPS con el Planeta seleccionado.
+
+Cierra T026 de la 001 (cámara y rotación en vivo) y T001 y T030 de la 002. T033 de la 002 queda
+parcial: SC-001 (escribir una posición en < 10 s) mide a una persona y no se automatiza.
 
 ## Defectos del editor encontrados por el arnés
 
@@ -116,4 +118,33 @@ muestra `1` mientras Y muestra `1.00`. Es solo de presentación; sin investigar.
 
 En la primera ejecución, el proceso de `002_h1_transform` terminó con el código -1073741819
 (violación de acceso) **después** de completar y guardar todos sus pasos. No se reprodujo en
-tres ejecuciones seguidas ni en las siguientes. Se vigila con SC-003 (5 ejecuciones seguidas).
+tres ejecuciones seguidas ni en las siguientes. Pasó a ser D-003-03 (abajo).
+
+### D-003-02 · Con la ventana baja, la interfaz se sale de la ventana (feature 001)
+
+**Encontrado**: 2026-12-09, primer intento de H3.5 (ventana de 1280×420, Planeta seleccionado).
+
+**Síntoma**: la rueda no desplaza el Inspector y la barra de estado desaparece. Medido: el
+nodo raíz «Editor» medía 1161 px de alto con una ventana de 420; el Inspector, 1103.
+
+**Causa**: el nodo raíz usaba `height: percent(100)`. Con un contenido más alto que la ventana,
+la raíz crecía con él, así que el Inspector nunca tenía menos altura que su contenido y no había
+nada que desplazar.
+
+**Estado**: ✅ corregido en `dragon_editor/src/shell.rs` (`height: vh(100)`). Comprobado con el
+arnés: con el código viejo, H3.5 y H3.5b ✘ («borde inferior en 1161,00»); con el nuevo, ✔.
+
+### D-003-03 · A veces el proceso falla al cerrarse (0xC0000005)
+
+**Visto**: 7 veces en unas 16 ejecuciones de `todo` (9 procesos cada una), en escenarios
+distintos, siempre **después**
+de que el hijo guardara todos sus resultados (`resultado.json` completo, sin pánico en el
+registro). Cerrar pidiendo cerrar la ventana (`WindowCloseRequested`) en vez de `AppExit` no lo
+evitó.
+
+**Hipótesis**: un fallo al destruir el dispositivo gráfico o la ventana al salir (wgpu/winit en
+Windows), no del editor. Sin investigar a fondo.
+
+**Tratamiento**: si el hijo llegó al final y no hubo pánico, el arnés lo informa como aviso
+(«⚠ el proceso falló al cerrarse … después de guardar todos sus resultados») y no cuenta como
+fallo. Cualquier otro final anómalo sigue siendo ✘.

@@ -7,10 +7,10 @@ Leyenda: ✅ terminada · 🔨 en curso · ⏳ pendiente
 
 | # | Feature | Qué entrega | Estado |
 |---|---------|-------------|--------|
-| 001 | [Editor base](../specs/001-editor-base/spec.md) | Ventana del editor (Jerarquía, Escena 3D, Inspector, barras), cámara orbital, selección, compilación rápida | ✅ implementada · falta probar a mano la cámara (historia 4) |
-| 002 | [Inspector editable + deshacer/rehacer](../specs/002-inspector-editable/spec.md) | Editar el `Transform`, historial de deshacer/rehacer, ver todos los componentes (solo lectura) | 🔨 implementada · historias 1–2 validadas con el arnés; faltan el paso 5 de la historia 3 y los FPS |
+| 001 | [Editor base](../specs/001-editor-base/spec.md) | Ventana del editor (Jerarquía, Escena 3D, Inspector, barras), cámara orbital, selección, compilación rápida | ✅ implementada y validada |
+| 002 | [Inspector editable + deshacer/rehacer](../specs/002-inspector-editable/spec.md) | Editar el `Transform`, historial de deshacer/rehacer, ver todos los componentes (solo lectura) | ✅ implementada y validada · solo queda SC-001 (mide a una persona) |
 | 002b | Edición genérica de componentes | Editar cualquier componente vía `Reflect` (números, booleanos, textos, colores, vectores) y renombrar objetos | ⏳ |
-| 003 | [Arnés de pruebas automáticas](../specs/003-arnes-pruebas/spec.md) | `cargo harness`: abre el editor real, simula ratón y teclado, comprueba, mide y deja informe y capturas. Fase 2 (otra feature): control remoto con BRP + MCP (P-01) | 🔨 MVP hecho (US1 + capturas); faltan métricas de FPS, cámara de la 001, scroll y cierre |
+| 003 | [Arnés de pruebas automáticas](../specs/003-arnes-pruebas/spec.md) | `cargo harness`: abre el editor real, simula ratón y teclado, comprueba, mide y deja informe y capturas. Fase 2 (otra feature): control remoto con BRP + MCP (P-01) | ✅ fase 1 hecha · falta el paso 4 de la historia 1 (ratón real encima, con RD) |
 | 004 | Escenas y proyecto | Crear/abrir proyecto, guardar y cargar escenas, separar `dragon_runtime` del editor | ⏳ |
 | 005 | Herramientas en la Escena | Seleccionar con clic en el 3D, gizmos de mover/rotar/escalar, rejilla | ⏳ |
 | 006 | Play / Stop en el editor | Ejecutar el juego dentro del editor y restaurar la escena al detenerlo | ⏳ |
@@ -46,3 +46,6 @@ El orden puede cambiar; cualquier cambio se registra aquí con su motivo.
 - 2026-12-09 — MVP del arnés: `cargo harness validar_002`. La primera ejecución encontró el
   defecto D-003-01 en la 002 (el campo conservaba el foco tras Enter: `Ctrl+Z` no actuaba y
   faltaba el aviso de escala 0); corregido. 002: 26/26 ✔. Arranque medido: 1,5–2,5 s.
+- 2026-12-09 — Arnés, fase 1 completa: `cargo harness todo` (37 pasos, ≈ 31 s) valida la 001 y la 002.
+  Cierra la cámara de la 001 y las historias de la 002 (105 FPS, arranque 1,2–2,5 s). Encontró
+  también D-003-02 (con la ventana baja la interfaz se salía de la ventana), corregido.

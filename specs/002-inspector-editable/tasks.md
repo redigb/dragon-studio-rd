@@ -24,7 +24,7 @@ mano con `quickstart.md`.
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Validar a mano la cámara orbital (historia 4 de la 001) según `specs/001-editor-base/quickstart.md`. Anotar el resultado en ese archivo y cerrar T026 de `specs/001-editor-base/tasks.md` (prerrequisito declarado en la spec 002)
+- [x] T001 Validar a mano la cámara orbital (historia 4 de la 001) según `specs/001-editor-base/quickstart.md`. Anotar el resultado en ese archivo y cerrar T026 de `specs/001-editor-base/tasks.md` (prerrequisito declarado en la spec 002) — validada con el arnés de la 003 (`cargo harness validar_001`, D-15) el 2026-12-09: H4.1–H4.4 ✔
 - [x] T002 Convertir `dragon/crates/dragon_editor/src/inspector.rs` en la carpeta `dragon/crates/dragon_editor/src/inspector/` (`mod.rs` con el código actual), y crear los módulos vacíos `number_format.rs`, `transform_editor.rs` y `components.rs`, declarados en `mod.rs`. El editor debe compilar y comportarse igual (`cargo dev`)
 
 ---
@@ -156,7 +156,7 @@ cambiar de objeto y volver (quickstart, historia 3).
   - `PointerClick` en el encabezado alterna `Display::None` en el cuerpo;
   - un chevron con `bevy::feathers::display::icon` (`icons::CHEVRON_DOWN` / `CHEVRON_RIGHT`);
   - la tarjeta fija del Transform también se puede plegar
-- [ ] T030 [US3] Validar a mano la historia 3 con los pasos 1–5 de `specs/002-inspector-editable/quickstart.md` y anotar el resultado — **parcial**: pasos 1–4 ✔ con el arnés (2026-12-09); falta el paso 5 (rueda en el Inspector con poca altura), que automatiza T031 de la 003
+- [x] T030 [US3] Validar a mano la historia 3 con los pasos 1–5 de `specs/002-inspector-editable/quickstart.md` y anotar el resultado — validada con el arnés (2026-12-09): pasos 1–4 ✔; el paso 5 encontró el defecto D-003-02 (la interfaz se salía de la ventana), corregido; ahora ✔
 
 **Checkpoint**: las tres historias funcionan.
 
@@ -172,7 +172,7 @@ cambiar de objeto y volver (quickstart, historia 3).
   - los FPS con el Planeta seleccionado y todas las tarjetas desplegadas (≥ 60, SC-006);
   - SC-001 (< 10 s)
 
-  **Parcial**: recompilación medida (biblioteca 6,1 s + binario 1,9 s; tres mediciones del total: 7,7 / 7,4 / 7,2 s). Faltan el arranque, los FPS y SC-001, que necesitan la pantalla.
+  **Parcial**: recompilación medida (biblioteca 6,1 s + binario 1,9 s; tres mediciones del total: 7,7 / 7,4 / 7,2 s). Arranque (1,2–2,5 s) y FPS (105–116) medidos con el arnés el 2026-12-09. Falta SC-001, que mide a una persona.
 - [x] T034 [P] Actualizar `specs/001-editor-base/contracts/editor-plugin-api.md` con una nota que remita a `specs/002-inspector-editable/contracts/editor-history-api.md` (`HistoryPlugin` nuevo, `InspectorField` → `TransformField`)
 - [x] T035 Actualizar `dragon/ROADMAP.md` (estado de la 002 e historial, con las métricas) y el **Status** de `specs/002-inspector-editable/spec.md`
 

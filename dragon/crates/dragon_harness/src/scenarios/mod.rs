@@ -17,6 +17,8 @@
 //! Los ids de escenario solo usan `[a-z0-9_]`; los ids de paso (`H1.2`) son únicos dentro de su
 //! escenario y siguen la numeración del `quickstart.md` de la feature que validan.
 
+pub mod metrics;
+pub mod s001;
 pub mod s002;
 
 use crate::builder::ScenarioBuilder;
@@ -158,6 +160,16 @@ pub fn registry() -> Registry {
             seleccion,
         )
         .scenario(
+            "001_h4_camara",
+            "001 · Historia 4: cámara del editor",
+            s001::h4_camera,
+        )
+        .scenario(
+            "001_h3_rotacion_viva",
+            "001 · Historia 3: la rotación del Planeta cambia en vivo",
+            s001::h3_live_rotation,
+        )
+        .scenario(
             "002_h1_transform",
             "002 · Historia 1: editar el Transform",
             s002::h1_transform,
@@ -172,6 +184,21 @@ pub fn registry() -> Registry {
             "002 · Historia 3: ver todos los componentes",
             s002::h3_components,
         )
+        .scenario(
+            "002_h3_inspector_scroll",
+            "002 · Historia 3, paso 5: desplazar el Inspector con la rueda",
+            s002::h3_inspector_scroll,
+        )
+        .scenario(
+            "metricas",
+            "Métricas: FPS con la escena de demostración",
+            metrics::metrics,
+        )
+        .suite(
+            "validar_001",
+            "Validación pendiente de la feature 001 (rotación en vivo y cámara)",
+            &["001_h3_rotacion_viva", "001_h4_camara"],
+        )
         .suite(
             "humo",
             "Comprobaciones mínimas del propio arnés",
@@ -180,7 +207,12 @@ pub fn registry() -> Registry {
         .suite(
             "validar_002",
             "Validación de la feature 002 (historias 1–3)",
-            &["002_h1_transform", "002_h2_deshacer", "002_h3_componentes"],
+            &[
+                "002_h1_transform",
+                "002_h2_deshacer",
+                "002_h3_componentes",
+                "002_h3_inspector_scroll",
+            ],
         )
 }
 

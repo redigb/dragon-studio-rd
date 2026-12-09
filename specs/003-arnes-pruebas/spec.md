@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-08
 
-**Status**: Draft
+**Status**: Implementada (fase 1); validada salvo el paso 4 de la historia 1 (ratón real encima, necesita a
+RD). Ver `quickstart.md`
 
 **Input**: User description: "Arnés de pruebas automáticas del editor (fase 1 de 2: escenarios en
 Rust). Un crate nuevo `dragon_harness` arranca el editor real de Dragon y ejecuta escenarios que

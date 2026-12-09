@@ -55,8 +55,8 @@ Rust 1.99.0. Medido el 2026-10-14.
 |----------|------------|------|
 | 1 — Espacio de trabajo | ✅ | Captura del editor maximizado: barra superior, Jerarquía, Escena 3D con sombras, Inspector y barra de estado ("Dragon Studio RD v0.1.0 · Bevy 0.20.0", "FPS: 64"). |
 | 2 — Iteración rápida | ✅ con observación | Ver tabla de mediciones: el cambio en un módulo de la biblioteca supera la meta de 3 s (3,67 s) pero queda dentro del máximo de 10 s. |
-| 3 — Jerarquía e Inspector | ✅ parcial | Árbol correcto (Luna indentada bajo Planeta, sin entidades del editor); clic simulado en "Planeta" lo selecciona y lo resalta; el Inspector mostró nombre, posición, rotación (Y = −144,05°) y escala; el hover resalta en gris. **No verificado visualmente**: dos capturas consecutivas con el Planeta seleccionado para ver cambiar la rotación (la persona usuaria tomó el control del editor). El código actualiza los valores en cada cuadro. |
-| 4 — Cámara | ⚠️ no verificado por el agente | La lógica está cubierta por pruebas unitarias (límites de zoom e inclinación, paneo, orientación). Falta probar a mano los arrastres y la rueda sobre la Escena y sobre los paneles. |
+| 3 — Jerarquía e Inspector | ✅ | Árbol correcto (Luna indentada bajo Planeta, sin entidades del editor); clic simulado en "Planeta" lo selecciona y lo resalta; el Inspector mostró nombre, posición, rotación (Y = −144,05°) y escala; el hover resalta en gris. Rotación en vivo verificada con el arnés el 2026-12-09 (H3.L: el texto de la rotación Y cambia en 30 cuadros). |
+| 4 — Cámara | ✅ | Con el arnés de la 003 (`cargo harness validar_001`, constitución D-15), 2026-12-09: botón derecho orbita con la misma distancia (H4.1), botón central desplaza el foco (H4.2), la rueda acerca (H4.3) y las mismas acciones sobre la Jerarquía y el Inspector no mueven la cámara (H4.4). |
 
 Hallazgo corregido durante la validación: con una ventana fija de 1600×900 y el escalado de
 Windows al 150 %, la ventana excedía la pantalla y ocultaba el Inspector. Ahora el editor arranca

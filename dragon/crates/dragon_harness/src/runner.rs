@@ -430,6 +430,7 @@ fn begin_next(runner: &mut Runner) {
 
 fn finish(world: &mut World, runner: &mut Runner) {
     runner.phase = Phase::Finished;
+    runner.result.finished = true;
     let problems = runner.ctx.log_problems.load(Ordering::Relaxed);
     if problems > 0 {
         info!("el registro tuvo {problems} avisos o errores durante el escenario");

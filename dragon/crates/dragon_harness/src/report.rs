@@ -70,10 +70,21 @@ impl StepResult {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ProcessEnd {
-    Exited { code: i32 },
-    Panicked { message: String },
+    Exited {
+        code: i32,
+    },
+    Panicked {
+        message: String,
+    },
     TimedOut,
-    Killed { message: String },
+    Killed {
+        message: String,
+    },
+    /// El escenario terminó y guardó todo, pero el proceso falló al cerrarse. Se informa como
+    /// aviso: los resultados son completos (ver D-003-03 en el quickstart de la 003).
+    CrashedOnExit {
+        code: i32,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -84,6 +95,9 @@ pub struct ScenarioResult {
     pub metrics: Vec<Metric>,
     pub warnings: Vec<String>,
     pub process: ProcessEnd,
+    /// El proceso hijo llegó al final del escenario y guardó el resultado completo.
+    #[serde(default)]
+    pub finished: bool,
 }
 
 impl ScenarioResult {
@@ -95,12 +109,16 @@ impl ScenarioResult {
             metrics: Vec::new(),
             warnings: Vec::new(),
             process: ProcessEnd::Exited { code: 0 },
+            finished: false,
         }
     }
 
     /// Si el proceso no terminó con 0, el escenario cuenta como fallido aunque sus pasos pasaran.
     pub fn process_failed(&self) -> bool {
-        self.process != ProcessEnd::Exited { code: 0 }
+        !matches!(
+            self.process,
+            ProcessEnd::Exited { code: 0 } | ProcessEnd::CrashedOnExit { .. }
+        )
     }
 }
 
@@ -260,7 +278,12 @@ impl RunReport {
             for warning in &scenario.warnings {
                 let _ = writeln!(out, "  ⚠ {warning}");
             }
-            if let Some(problem) = process_line(&scenario.process) {
+            if let ProcessEnd::CrashedOnExit { code } = scenario.process {
+                let _ = writeln!(
+                    out,
+                    "  ⚠ el proceso falló al cerrarse (código {code}) después de guardar todos sus resultados"
+                );
+            } else if let Some(problem) = process_line(&scenario.process) {
                 let _ = writeln!(out, "  ✘ {problem}");
             }
         }
@@ -297,13 +320,13 @@ pub fn step_line(step: &StepResult, run_dir: &Path) -> String {
 }
 
 pub fn metric_line(metric: &Metric) -> String {
-    let relation = if metric.higher_is_better {
-        "≥"
+    let (relation, limit) = if metric.higher_is_better {
+        ("≥", "mínimo")
     } else {
-        "≤"
+        ("≤", "máximo")
     };
     format!(
-        "  {} {}: {}  (meta {relation} {}, máximo aceptable {relation} {})",
+        "  {} {}: {}  (meta {relation} {}, {limit} aceptable {relation} {})",
         metric.verdict.symbol(),
         metric.name,
         format_value(metric.value, &metric.unit),
@@ -335,6 +358,7 @@ fn process_line(process: &ProcessEnd) -> Option<String> {
         ProcessEnd::Killed { message } => {
             Some(format!("el proceso terminó sin resultado: {message}"))
         }
+        ProcessEnd::CrashedOnExit { .. } => None,
     }
 }
 
@@ -409,6 +433,10 @@ mod tests {
             message: "boom".into(),
         };
         assert_eq!(report(vec![panicked]).exit_code, 1);
+
+        let mut crashed_on_exit = scenario_with(vec![StepResult::passed("H1.1", "a", 1)]);
+        crashed_on_exit.process = ProcessEnd::CrashedOnExit { code: -1073741819 };
+        assert_eq!(report(vec![crashed_on_exit]).exit_code, 0);
 
         let mut slow = scenario_with(vec![]);
         slow.metrics.push(Metric::startup(9.0));

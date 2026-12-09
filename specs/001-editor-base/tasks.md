@@ -97,7 +97,7 @@ formato de valores, árbol de la Jerarquía); las historias se validan con `quic
 
 - [x] T024 `cargo fmt --check` y `cargo clippy --workspace -- -D warnings` sin errores en `dragon/`
 - [x] T025 `cargo test --workspace` en `dragon/`
-- [ ] T026 Ejecutar el editor y validar las cuatro historias según `quickstart.md`; anotar FPS y tiempo de arranque — **parcial**: historias 1–3 verificadas; falta la prueba manual de la cámara (historia 4) y ver cambiar en vivo la rotación del Planeta (ver `quickstart.md`)
+- [x] T026 Ejecutar el editor y validar las cuatro historias según `quickstart.md`; anotar FPS y tiempo de arranque — historias 1–3 verificadas en 2026-10; la cámara (historia 4) y la rotación en vivo, con el arnés de la 003 el 2026-12-09 (`cargo harness validar_001`, D-15)
 - [x] T027 Actualizar `dragon/ROADMAP.md` y el estado de `spec.md`
 
 ---

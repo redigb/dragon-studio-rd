@@ -307,6 +307,77 @@ impl ScenarioBuilder {
         })
     }
 
+    /// Guarda la cámara del editor bajo `key`.
+    pub fn remember_camera(&mut self, key: &str) -> &mut Self {
+        self.remember(key, crate::checks::read_camera)
+    }
+
+    /// Guarda el contador de avisos y errores del registro bajo `key`.
+    pub fn mark_log(&mut self, key: &str) -> &mut Self {
+        let key = key.to_owned();
+        self.push(format!("marcar el registro «{key}»"), move |_, ctx| {
+            let count = ctx.log_problems.load(std::sync::atomic::Ordering::Relaxed);
+            ctx.remember(&key, count);
+            StepStatus::Done
+        })
+    }
+
+    // ── Métricas ────────────────────────────────────────────────────────────────────────────
+
+    /// Mide los FPS medios durante `window` tras `warmup`, sin capturas en el intervalo (R-36).
+    /// Registra la métrica y un paso etiquetado que falla solo si los FPS no llegan al mínimo
+    /// aceptable (D-16).
+    pub fn measure_fps(
+        &mut self,
+        id: &str,
+        description: &str,
+        warmup: Duration,
+        window: Duration,
+    ) -> &mut Self {
+        let name = description.to_owned();
+        let mut start: Option<std::time::Instant> = None;
+        let mut frames: u32 = 0;
+        let mut second_start: Option<std::time::Instant> = None;
+        let mut second_frames: u32 = 0;
+        let mut worst: Option<f64> = None;
+        self.push(description, move |_, ctx| {
+            let now = std::time::Instant::now();
+            let started = *start.get_or_insert(now);
+            let elapsed = now - started;
+            if elapsed < warmup {
+                return StepStatus::Pending;
+            }
+            let measured = elapsed - warmup;
+            let second = *second_start.get_or_insert(now);
+            frames += 1;
+            second_frames += 1;
+            if now - second >= Duration::from_secs(1) {
+                let fps = f64::from(second_frames) / (now - second).as_secs_f64();
+                worst = Some(worst.map_or(fps, |w: f64| w.min(fps)));
+                second_start = Some(now);
+                second_frames = 0;
+            }
+            if measured < window {
+                return StepStatus::Pending;
+            }
+            let fps = f64::from(frames) / measured.as_secs_f64();
+            let metric = crate::report::Metric::fps(&name, fps);
+            let verdict = metric.verdict;
+            ctx.metrics.push(metric);
+            let worst = worst.unwrap_or(fps);
+            if verdict == crate::report::Verdict::Fail {
+                StepStatus::failed(
+                    "al menos 30 FPS",
+                    format!("{fps:.0} FPS de media (peor segundo: {worst:.0})"),
+                )
+            } else {
+                StepStatus::Done
+            }
+        })
+        .labeled(id, description)
+        .timeout(warmup + window + Duration::from_secs(5))
+    }
+
     // ── Comprobaciones ──────────────────────────────────────────────────────────────────────
 
     fn labeled(&mut self, id: &str, description: &str) -> &mut Self {

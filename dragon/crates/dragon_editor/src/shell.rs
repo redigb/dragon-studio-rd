@@ -172,7 +172,9 @@ fn spawn_shell(mut commands: Commands, fonts: Res<EditorFonts>) {
             EditorOnly,
             Node {
                 width: percent(100),
-                height: percent(100),
+                // `vh` y no `percent`: con un 100 % el nodo raíz crecía con su contenido y un
+                // Inspector largo empujaba la interfaz fuera de la ventana (defecto D-003-02).
+                height: vh(100),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(theme::GAP),
                 ..default()

@@ -58,6 +58,12 @@ pub fn run(scenario: &ScenarioDef, options: RunOptions) -> AppExit {
                 .set(LogPlugin {
                     custom_layer: log_watch::layer,
                     ..default()
+                })
+                // La misma carpeta de assets que el editor (sin avisos falsos del vigilante).
+                .set(AssetPlugin {
+                    file_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../dragon_editor/assets")
+                        .into(),
+                    ..default()
                 }),
             FeathersPlugins,
             DragonEditorPlugins,

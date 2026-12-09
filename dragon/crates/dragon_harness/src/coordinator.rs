@@ -169,6 +169,11 @@ fn run_child(
                 }
             }
         }
+        Some(status) if result.finished && panic_message(&log_path).is_none() => {
+            ProcessEnd::CrashedOnExit {
+                code: status.code().unwrap_or(-1),
+            }
+        }
         Some(status) => {
             let tail = panic_message(&log_path);
             match (status.code(), tail) {

@@ -7,7 +7,7 @@ use bevy::text::EditableText;
 use dragon_editor::inspector::number_format::parse_number;
 use dragon_editor::inspector::transform_editor::{rotation_degrees, TransformField};
 use dragon_editor::theme;
-use dragon_editor::{EditorHistory, Selection};
+use dragon_editor::{EditorCamera, EditorHistory, Selection};
 
 use crate::report::format_decimal;
 use crate::runner::StepCtx;
@@ -528,6 +528,192 @@ pub fn no_log_problems() -> Check {
                 "ningún aviso ni error en el registro".into(),
                 format!("{count} avisos o errores"),
             ))
+        }
+    })
+}
+
+/// Ningún aviso ni error nuevo en el registro desde la marca `key` (ver `mark_log`).
+pub fn no_new_log_problems(key: &str) -> Check {
+    let key = key.to_owned();
+    Check::new(move |_, ctx| {
+        let before = ctx.recall::<usize>(&key).unwrap_or(0);
+        let now = ctx.log_problems.load(std::sync::atomic::Ordering::Relaxed);
+        if now == before {
+            Ok(())
+        } else {
+            Err((
+                "ningún aviso ni error nuevo en el registro".into(),
+                format!("{} avisos o errores nuevos", now - before),
+            ))
+        }
+    })
+}
+
+// ── Cámara del editor ──────────────────────────────────────────────────────────────────────
+
+pub fn read_camera(world: &mut World) -> Option<EditorCamera> {
+    world.query::<&EditorCamera>().iter(world).next().copied()
+}
+
+fn describe_camera(camera: &EditorCamera) -> String {
+    format!(
+        "foco ({}, {}, {}) · distancia {} · giro {} · inclinación {}",
+        fmt2(camera.focus.x),
+        fmt2(camera.focus.y),
+        fmt2(camera.focus.z),
+        fmt2(camera.distance),
+        fmt2(camera.yaw),
+        fmt2(camera.pitch),
+    )
+}
+
+/// Comprueba la cámara actual contra la guardada bajo `key` con `remember_camera`.
+fn camera_check(
+    key: &str,
+    expected: &'static str,
+    ok: fn(&EditorCamera, &EditorCamera) -> bool,
+) -> Check {
+    let key = key.to_owned();
+    Check::new(move |world, ctx| {
+        let Some(before) = ctx.recall::<EditorCamera>(&key) else {
+            return Err((
+                format!("una cámara guardada «{key}»"),
+                "nada guardado".into(),
+            ));
+        };
+        let Some(now) = read_camera(world) else {
+            return Err(("que exista la cámara del editor".into(), "no existe".into()));
+        };
+        if ok(&before, &now) {
+            Ok(())
+        } else {
+            Err((
+                format!("{expected} (antes: {})", describe_camera(&before)),
+                describe_camera(&now),
+            ))
+        }
+    })
+}
+
+const CAMERA_EPSILON: f32 = 1e-3;
+
+fn close(a: f32, b: f32) -> bool {
+    (a - b).abs() <= CAMERA_EPSILON
+}
+
+/// Orbitó: cambió el giro o la inclinación; foco y distancia se mantienen.
+pub fn camera_orbited(key: &str) -> Check {
+    camera_check(
+        key,
+        "giro o inclinación distintos, con el mismo foco y la misma distancia",
+        |a, b| {
+            (!close(a.yaw, b.yaw) || !close(a.pitch, b.pitch))
+                && a.focus.distance(b.focus) <= CAMERA_EPSILON
+                && close(a.distance, b.distance)
+        },
+    )
+}
+
+/// Se desplazó: el foco cambió; distancia y orientación se mantienen.
+pub fn camera_panned(key: &str) -> Check {
+    camera_check(
+        key,
+        "foco distinto, con la misma distancia y orientación",
+        |a, b| {
+            a.focus.distance(b.focus) > CAMERA_EPSILON
+                && close(a.distance, b.distance)
+                && close(a.yaw, b.yaw)
+                && close(a.pitch, b.pitch)
+        },
+    )
+}
+
+/// Se acercó: la distancia al foco disminuyó; foco y orientación se mantienen.
+pub fn camera_zoomed_in(key: &str) -> Check {
+    camera_check(
+        key,
+        "distancia menor, con el mismo foco y orientación",
+        |a, b| {
+            b.distance < a.distance - CAMERA_EPSILON
+                && a.focus.distance(b.focus) <= CAMERA_EPSILON
+                && close(a.yaw, b.yaw)
+        },
+    )
+}
+
+pub fn camera_unchanged(key: &str) -> Check {
+    camera_check(key, "la cámara sin cambios", |a, b| {
+        a.focus.distance(b.focus) <= CAMERA_EPSILON
+            && close(a.distance, b.distance)
+            && close(a.yaw, b.yaw)
+            && close(a.pitch, b.pitch)
+    })
+}
+
+// ── Inspector ──────────────────────────────────────────────────────────────────────────────
+
+/// Desplazamiento vertical del área desplazable del Inspector.
+pub fn inspector_scroll(world: &mut World) -> Option<f32> {
+    let panel = world
+        .query_filtered::<Entity, With<dragon_editor::shell::InspectorPanel>>()
+        .iter(world)
+        .next()?;
+    targets::descendants(world, panel)
+        .into_iter()
+        .find(|&entity| world.get::<bevy::ui_widgets::ScrollArea>(entity).is_some())
+        .and_then(|entity| world.get::<ScrollPosition>(entity))
+        .map(|position| position.y)
+}
+
+/// El Inspector se desplazó hacia abajo respecto de la posición guardada bajo `key`.
+pub fn inspector_scrolled(key: &str) -> Check {
+    let key = key.to_owned();
+    Check::new(move |world, ctx| {
+        let before = ctx.recall::<f32>(&key).unwrap_or(0.0);
+        let now = inspector_scroll(world).ok_or_else(|| {
+            (
+                "un Inspector desplazable".into(),
+                "no se encontró el área desplazable".into(),
+            )
+        })?;
+        if now > before + 0.5 {
+            Ok(())
+        } else {
+            Err((
+                format!("desplazamiento mayor que {}", fmt2(before)),
+                format!("desplazamiento {}", fmt2(now)),
+            ))
+        }
+    })
+}
+
+/// La barra de estado se ve entera dentro de la ventana (defecto D-003-02: el contenido del
+/// Inspector empujaba la interfaz fuera de la ventana).
+pub fn status_bar_visible() -> Check {
+    Check::new(|world, _| {
+        let bar = world
+            .query_filtered::<(&ComputedNode, &UiGlobalTransform), With<dragon_editor::shell::StatusBar>>()
+            .iter(world)
+            .next()
+            .map(|(node, transform)| {
+                let scale = node.inverse_scale_factor();
+                (transform.affine().translation.y + node.size().y / 2.0) * scale
+            });
+        let window = world
+            .query_filtered::<&Window, With<bevy::window::PrimaryWindow>>()
+            .iter(world)
+            .next()
+            .map(|window| window.height());
+        match (bar, window) {
+            (Some(bottom), Some(height)) if bottom <= height + 0.5 => Ok(()),
+            (Some(bottom), Some(height)) => Err((
+                format!(
+                    "barra de estado dentro de la ventana (alto {})",
+                    fmt2(height)
+                ),
+                format!("su borde inferior está en {}", fmt2(bottom)),
+            )),
+            _ => Err(("una barra de estado".into(), "no se encontró".into())),
         }
     })
 }

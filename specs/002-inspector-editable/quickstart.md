@@ -3,7 +3,7 @@
 ## Requisitos
 
 - Los mismos que la 001 (ver [quickstart de la 001](../001-editor-base/quickstart.md)).
-- **Antes de empezar**: hacer la validación manual pendiente de la cámara (historia 4 de la 001).
+- **Antes de empezar**: hacer la validación manual pendiente de la cámara (historia 4 de la 001) — hecha con el arnés el 2026-12-09.
 
 ## Ejecutar y comprobar
 
@@ -80,8 +80,8 @@ Pruebas automáticas que debe incluir la feature (sin ventana, con `World`/`App`
 |---------|------|-----------|
 | Recompilación incremental tras cambiar un texto de `inspector/mod.rs` | ≤ 3 s (máx. 10 s) | **7,2–7,7 s** (biblioteca 6,1 s + binario 1,9 s), 2026-10-17. Dentro del máximo, fuera de la meta: regresión respecto de la 001 (3,67 s) |
 | Editor compilado → interfaz completa | ≤ 3 s | ✅ 1,50–2,46 s (arnés de la 003, 2026-12-09; una medición aislada de 3,11 s en el primer arranque del día) |
-| FPS con Planeta seleccionado y todas las tarjetas desplegadas | ≥ 60 | _pendiente_ |
-| SC-001: mover el Cubo a una posición exacta escribiendo | < 10 s | _pendiente_ |
+| FPS con Planeta seleccionado y todas las tarjetas desplegadas | ≥ 60 | ✅ 105–116 FPS (arnés, `metricas`, ventana de 1280×720, 2026-12-09) |
+| SC-001: mover el Cubo a una posición exacta escribiendo | < 10 s | _pendiente_ (mide a una persona; el arnés lo marca «no automatizado») |
 
 **Nota sobre la recompilación**: la biblioteca pasó de 3,67 s (001) a 6,1 s. El crate casi
 duplicó su código, y `bsn!`, los observadores y la reflexión añaden instanciaciones genéricas.
@@ -98,4 +98,6 @@ inválido no volvía, faltaba el aviso de escala 0 y `Ctrl+Z`/`Ctrl+Y` no llegab
 Corregido en `inspector/transform_editor.rs`: al confirmar un valor (Enter o fin de arrastre) el
 campo suelta el foco. Detalle en `specs/003-arnes-pruebas/quickstart.md`.
 
-Pendiente: paso 5 de la historia 3 (rueda en el Inspector con poca altura), FPS y SC-001.
+Después (2026-12-09): el paso 5 de la historia 3 encontró **D-003-02** (con la ventana baja, la
+interfaz se salía de la ventana y el Inspector no se desplazaba), corregido en `shell.rs`.
+`cargo harness todo`: 37 pasos · 36 ✔ · 0 ✘ · 1 no automatizado (SC-001). Pendiente: SC-001.

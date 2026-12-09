@@ -11,7 +11,8 @@ use dragon_editor::inspector::transform_editor::TransformProperty::{Rotation, Sc
 use crate::builder::ScenarioBuilder;
 use crate::checks::{
     card_collapsed, card_first, card_text_changed, cards_include, field_value, field_warning,
-    redo_len, rotation_deg, scale, selected, translation, undo_len, unreflected_cards_say_so,
+    inspector_scroll, inspector_scrolled, no_new_log_problems, redo_len, rotation_deg, scale,
+    selected, status_bar_visible, translation, undo_len, unreflected_cards_say_so,
 };
 use crate::targets::{field, Target};
 
@@ -131,13 +132,14 @@ pub fn h1_transform(s: &mut ScenarioBuilder) {
 
 pub fn h2_undo(s: &mut ScenarioBuilder) {
     // 7. Al arrancar, Ctrl+Z no hace nada.
-    s.wait_frames(5).ctrl('z');
+    s.wait_frames(5).mark_log("antes_ctrl_z").ctrl('z');
     s.check(
         "H2.7",
-        "Al arrancar, Ctrl+Z no hace nada",
+        "Al arrancar, Ctrl+Z no hace nada y no aparece ningún aviso ni error",
         undo_len(0)
             .and(translation("Cubo").x().approx(-3.0))
-            .and(translation("Cubo").z().approx(1.0)),
+            .and(translation("Cubo").z().approx(1.0))
+            .and(no_new_log_problems("antes_ctrl_z")),
     );
 
     // 1. Tres cambios.
@@ -311,5 +313,25 @@ pub fn h3_components(s: &mut ScenarioBuilder) {
         "H3.4",
         "Los componentes sin reflexión aparecen con la nota «No inspeccionable»",
         unreflected_cards_say_so(),
+    );
+}
+
+/// Historia 3, paso 5: con el panel de poca altura, la rueda desplaza el Inspector.
+pub fn h3_inspector_scroll(s: &mut ScenarioBuilder) {
+    s.set_window_size(1280.0, 420.0)
+        .click_hierarchy_row("Planeta")
+        .wait_frames(10)
+        .remember("scroll", inspector_scroll)
+        .wheel(Target::Panel(crate::targets::Panel::Inspector), -5.0);
+    s.check(
+        "H3.5",
+        "Con la ventana baja, la rueda desplaza el Inspector",
+        inspector_scrolled("scroll"),
+    )
+    .capture();
+    s.check(
+        "H3.5b",
+        "La interfaz cabe en la ventana: la barra de estado sigue visible",
+        status_bar_visible(),
     );
 }

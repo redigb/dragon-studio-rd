@@ -243,10 +243,28 @@ fn first_with<T: Component>(world: &mut World) -> Option<Entity> {
     world.query_filtered::<Entity, With<T>>().iter(world).next()
 }
 
-/// Rectángulo visible del objetivo, en píxeles lógicos.
+/// Parte visible del objetivo dentro de la ventana, en píxeles lógicos. El puntero va al centro
+/// de esa parte: un elemento que la ventana corta sigue siendo alcanzable por lo que se ve de él.
 pub fn resolve(world: &mut World, target: &Target) -> Result<LogicalRect, String> {
     let entity = entity_of(world, target)?;
-    node_rect(world, entity).ok_or_else(|| format!("{target} no está visible"))
+    let rect = node_rect(world, entity).ok_or_else(|| format!("{target} no está visible"))?;
+    let window = window_size(world).ok_or_else(|| "no hay ventana principal".to_owned())?;
+    clip_to_window(rect, window).ok_or_else(|| format!("{target} queda fuera de la ventana"))
+}
+
+fn window_size(world: &mut World) -> Option<Vec2> {
+    let window = crate::input::primary_window(world)?;
+    world.get::<Window>(window).map(|window| window.size())
+}
+
+/// Intersección del rectángulo con la ventana `(0,0)–window`; `None` si no se tocan.
+pub fn clip_to_window(rect: LogicalRect, window: Vec2) -> Option<LogicalRect> {
+    let min = (rect.center - rect.size / 2.0).max(Vec2::ZERO);
+    let max = (rect.center + rect.size / 2.0).min(window);
+    (max.x > min.x && max.y > min.y).then(|| LogicalRect {
+        center: (min + max) / 2.0,
+        size: max - min,
+    })
 }
 
 #[cfg(test)]
@@ -258,6 +276,22 @@ mod tests {
         let rect = to_logical(Vec2::new(300.0, 150.0), Vec2::new(100.0, 40.0), 0.5);
         assert_eq!(rect.center, Vec2::new(150.0, 75.0));
         assert_eq!(rect.size, Vec2::new(50.0, 20.0));
+    }
+
+    #[test]
+    fn clipping_keeps_the_visible_part() {
+        let tall = LogicalRect {
+            center: Vec2::new(1110.0, 600.0),
+            size: Vec2::new(340.0, 1100.0),
+        };
+        let visible = clip_to_window(tall, Vec2::new(1280.0, 420.0)).unwrap();
+        assert_eq!(visible.center, Vec2::new(1110.0, 235.0));
+        assert_eq!(visible.size, Vec2::new(340.0, 370.0));
+        let outside = LogicalRect {
+            center: Vec2::new(100.0, 900.0),
+            size: Vec2::new(10.0, 10.0),
+        };
+        assert!(clip_to_window(outside, Vec2::new(1280.0, 420.0)).is_none());
     }
 
     #[test]
